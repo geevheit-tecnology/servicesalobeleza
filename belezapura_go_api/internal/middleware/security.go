@@ -1,7 +1,10 @@
 package middleware
 
 import (
+	"fmt"
+	"math"
 	"net/http"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -22,14 +25,29 @@ func RealClientIP(c *gin.Context) string {
 	return c.ClientIP()
 }
 
-// SecurityHeaders adds standard web security headers to protect against XSS, clickjacking and MIME sniffing
+// SecurityHeaders adds standard web security headers (HSTS, CSP, anti-XSS, anti-sniff, clickjacking protection)
 func SecurityHeaders() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		c.Header("X-Content-Type-Options", "nosniff")
-		c.Header("X-Frame-Options", "SAMEORIGIN")
+		c.Header("X-Frame-Options", "DENY")
 		c.Header("X-XSS-Protection", "1; mode=block")
 		c.Header("Referrer-Policy", "strict-origin-when-cross-origin")
 		c.Header("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+		c.Header("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
+		c.Header("Cross-Origin-Opener-Policy", "same-origin")
+		c.Header("X-Permitted-Cross-Domain-Policies", "none")
+		if os.Getenv("GIN_MODE") == "release" || strings.EqualFold(c.GetHeader("X-Forwarded-Proto"), "https") || c.Request.TLS != nil {
+			c.Header("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload")
+		}
+		c.Next()
+	}
+}
+
+// NoStoreCache impede cache em proxies/navegadores para endpoints autenticados ou com dados pessoais.
+func NoStoreCache() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Header("Cache-Control", "no-store, no-cache, must-revalidate, private, max-age=0")
+		c.Header("Pragma", "no-cache")
 		c.Next()
 	}
 }
@@ -38,6 +56,8 @@ type clientRate struct {
 	count     int
 	resetTime time.Time
 }
+
+const maxRateLimitEntries = 10000
 
 // RateLimiter limits requests by Client IP to prevent brute-force attacks and abuse
 func RateLimiter(maxRequests int, window time.Duration) gin.HandlerFunc {
@@ -49,11 +69,15 @@ func RateLimiter(maxRequests int, window time.Duration) gin.HandlerFunc {
 		now := time.Now()
 
 		rateMutex.Lock()
-		if now.Sub(lastCleanup) >= window {
+		if now.Sub(lastCleanup) >= window || len(rateLimitMap) > maxRateLimitEntries {
 			for key, value := range rateLimitMap {
 				if now.After(value.resetTime) {
 					delete(rateLimitMap, key)
 				}
+			}
+			// Proteção contra crescimento ilimitado em ataques distribuídos
+			if len(rateLimitMap) > maxRateLimitEntries {
+				rateLimitMap = make(map[string]*clientRate)
 			}
 			lastCleanup = now
 		}
@@ -70,7 +94,12 @@ func RateLimiter(maxRequests int, window time.Duration) gin.HandlerFunc {
 
 		client.count++
 		if client.count > maxRequests {
+			retryAfter := int(math.Ceil(client.resetTime.Sub(now).Seconds()))
+			if retryAfter < 1 {
+				retryAfter = 1
+			}
 			rateMutex.Unlock()
+			c.Header("Retry-After", fmt.Sprintf("%d", retryAfter))
 			c.AbortWithStatusJSON(http.StatusTooManyRequests, gin.H{
 				"error": "Muitas tentativas em pouco tempo. Por segurança, aguarde alguns instantes antes de tentar novamente.",
 			})
@@ -81,7 +110,8 @@ func RateLimiter(maxRequests int, window time.Duration) gin.HandlerFunc {
 	}
 }
 
-// TrialEnforcer verifies that the salon's 14-day trial is not expired for modifying actions
+// TrialEnforcer verifies that the salon's trial/subscription is active for modifying actions,
+// while always preserving access to billing regularization, cancellation, refund, security, and LGPD rights.
 func TrialEnforcer() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		salonID := c.GetString("salonId")
@@ -93,9 +123,15 @@ func TrialEnforcer() gin.HandlerFunc {
 			return
 		}
 
-		// Allow read-only operations (GET) so user can see dashboard / plans
-		// Also allow upgrade-plan so expired salon can subscribe
-		if c.Request.Method == http.MethodGet || c.Request.URL.Path == "/api/salon/upgrade-plan" {
+		// Always allow read-only GET, billing/cancellation/refund, auth/security, and LGPD self-service rights
+		p := c.Request.URL.Path
+		if c.Request.Method == http.MethodGet ||
+			p == "/api/salon/upgrade-plan" ||
+			p == "/api/salon/subscription/cancel" ||
+			p == "/api/salon/subscription/refund-request" ||
+			p == "/api/account" ||
+			p == "/api/account/export" ||
+			strings.HasPrefix(p, "/api/auth/") {
 			c.Next()
 			return
 		}

@@ -234,7 +234,7 @@ export function PlanCatalog({ onTrialDaysLoaded }: { onTrialDaysLoaded?: (days: 
         </div>
 
         <p className="text-xs text-center text-[#6E6266]">
-          Automação de WhatsApp e Bot IA dependem de plano compatível, ativação técnica prévia com o suporte e estão sujeitos à franquia contratada. Repasses bancários automatizados e multiunidades não estão incluídos nesta versão.
+          Automação de WhatsApp e assistente automatizado (Bot IA) dependem de plano compatível, ativação técnica prévia com o suporte e estão sujeitos à franquia contratada. Respostas automatizadas por IA têm caráter auxiliar e podem apresentar limitações, devendo ser supervisionadas pelo estabelecimento. Repasses bancários automatizados e multiunidades não estão incluídos nesta versão.
         </p>
       </div>
     </section>

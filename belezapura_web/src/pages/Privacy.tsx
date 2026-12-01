@@ -15,6 +15,7 @@ import {
   Mail 
 } from "lucide-react";
 import { Button, Badge } from "@/components/ui";
+import { ProviderFooter } from "@/components/ProviderFooter";
 
 export default function Privacy() {
   const navigate = useNavigate();
@@ -346,6 +347,9 @@ export default function Privacy() {
             </p>
           </div>
           <div className="flex gap-3 shrink-0">
+            <Button variant="outline" onClick={() => navigate("/minha-conta/privacidade")}>
+              Exportar / Excluir Dados
+            </Button>
             <Button variant="outline" onClick={() => navigate("/termos")}>
               Ver Termos de Uso
             </Button>
@@ -357,20 +361,7 @@ export default function Privacy() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-border bg-card py-8 mt-12">
-        <div className="max-w-5xl mx-auto px-5 text-center text-xs text-muted-foreground">
-          © 2026{" "}
-          <a
-            href="https://geevheith-site.vercel.app/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-foreground underline transition-colors"
-          >
-            Geevheith Software Solutions
-          </a>
-          . Todos os direitos reservados.
-        </div>
-      </footer>
+      <ProviderFooter />
     </div>
   );
 }

@@ -14,7 +14,9 @@ import (
 
 	"belezapura_go_api/internal/db"
 	"belezapura_go_api/internal/identity"
+	"belezapura_go_api/internal/mailer"
 	"belezapura_go_api/internal/middleware"
+	"belezapura_go_api/internal/security"
 )
 
 const (
@@ -117,14 +119,15 @@ func ResetLoginAttempts(cleanEmail, ip string) {
 }
 
 type loginRequest struct {
-	Email    string `json:"email" binding:"required,email"`
-	Password string `json:"password" binding:"required"`
+	Email    string `json:"email" binding:"required,email,max=160"`
+	Password string `json:"password" binding:"required,max=128"`
+	MFACode  string `json:"mfaCode" binding:"omitempty,max=10"`
 }
 
 func Login(c *gin.Context) {
 	var req loginRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Informe um e-mail válido e sua senha."})
 		return
 	}
 
@@ -145,6 +148,7 @@ func Login(c *gin.Context) {
 	failLogin := func() {
 		attempts := recordFailedLoginAttempt(cleanEmail, ip, time.Now())
 		if attempts >= MaxLoginAttempts {
+			mailer.NotifySecurityAlert("LOGIN_LOCKOUT", "Bloqueio temporário após 5 tentativas inválidas para "+security.MaskEmail(cleanEmail))
 			c.JSON(http.StatusTooManyRequests, gin.H{
 				"error":             "Muitas tentativas incorretas. Conta bloqueada temporariamente por 15 minutos.",
 				"locked":            true,
@@ -192,6 +196,22 @@ func Login(c *gin.Context) {
 		return
 	}
 
+	// 2. Verificação opcional de 2FA/TOTP quando habilitado na conta
+	if user.MFAEnabled {
+		if strings.TrimSpace(req.MFACode) == "" {
+			c.JSON(http.StatusUnauthorized, gin.H{
+				"error":       "Informe o código de 6 dígitos do aplicativo autenticador (2FA).",
+				"mfaRequired": true,
+			})
+			return
+		}
+		secret, err := security.DecryptSecret(user.MFASecretEnc)
+		if err != nil || !security.VerifyTOTP(secret, req.MFACode, time.Now()) {
+			failLogin()
+			return
+		}
+	}
+
 	// Login bem-sucedido: limpa o contador de falhas
 	ResetLoginAttempts(cleanEmail, ip)
 
@@ -216,11 +236,12 @@ func Login(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"token": token,
 		"user": gin.H{
-			"id":        user.ID,
-			"name":      user.Name,
-			"email":     user.Email,
-			"role":      user.Role,
-			"salonSlug": salonSlug,
+			"id":         user.ID,
+			"name":       user.Name,
+			"email":      user.Email,
+			"role":       user.Role,
+			"salonSlug":  salonSlug,
+			"mfaEnabled": user.MFAEnabled,
 		},
 	})
 }

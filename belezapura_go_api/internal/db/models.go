@@ -16,19 +16,25 @@ func newUUID() string {
 // ─── Models ──────────────────────────────────────────────────────────────────
 
 type User struct {
-	AuthProvider string         `gorm:"not null;default:local" json:"-"`
-	TokenVersion int            `gorm:"not null;default:0" json:"-"`
-	ID           string         `gorm:"primaryKey;type:uuid" json:"id"`
-	Email        string         `gorm:"uniqueIndex;not null" json:"email"`
-	Password     string         `gorm:"not null" json:"-"`
-	Name         string         `gorm:"not null" json:"name"`
-	Role         string         `gorm:"default:owner" json:"role"` // owner | superadmin
-	Status       string         `gorm:"default:active" json:"status"`
-	SalonID      *string        `json:"salonId"`
-	Salon        *Salon         `gorm:"foreignKey:SalonID" json:"salon,omitempty"`
-	CreatedAt    time.Time      `json:"createdAt"`
-	UpdatedAt    time.Time      `json:"updatedAt"`
-	DeletedAt    gorm.DeletedAt `gorm:"index" json:"-"`
+	AuthProvider    string         `gorm:"not null;default:local" json:"-"`
+	TokenVersion    int            `gorm:"not null;default:0" json:"-"`
+	MFAEnabled      bool           `gorm:"column:mfa_enabled;not null;default:false" json:"mfaEnabled"`
+	MFASecretEnc    string         `gorm:"column:mfa_secret_enc;not null;default:''" json:"-"`
+	TermsAcceptedAt *time.Time     `gorm:"column:terms_accepted_at" json:"termsAcceptedAt,omitempty"`
+	TermsVersion    string         `gorm:"column:terms_version;not null;default:''" json:"termsVersion,omitempty"`
+	PrivacyVersion  string         `gorm:"column:privacy_version;not null;default:''" json:"privacyVersion,omitempty"`
+	TermsAcceptedIP string         `gorm:"column:terms_accepted_ip;not null;default:''" json:"-"`
+	ID              string         `gorm:"primaryKey;type:uuid" json:"id"`
+	Email           string         `gorm:"uniqueIndex;not null" json:"email"`
+	Password        string         `gorm:"not null" json:"-"`
+	Name            string         `gorm:"not null" json:"name"`
+	Role            string         `gorm:"default:owner" json:"role"` // owner | superadmin
+	Status          string         `gorm:"default:active" json:"status"`
+	SalonID         *string        `json:"salonId"`
+	Salon           *Salon         `gorm:"foreignKey:SalonID" json:"salon,omitempty"`
+	CreatedAt       time.Time      `json:"createdAt"`
+	UpdatedAt       time.Time      `json:"updatedAt"`
+	DeletedAt       gorm.DeletedAt `gorm:"index" json:"-"`
 }
 
 func (u *User) BeforeCreate(tx *gorm.DB) error {
@@ -210,21 +216,27 @@ func (p *Plan) BeforeCreate(tx *gorm.DB) error {
 }
 
 type Subscription struct {
-	CurrentPeriodEnd *time.Time     `json:"currentPeriodEnd"`
-	PendingPlanID    *string        `json:"pendingPlanId"`
-	PaymentReference string         `json:"paymentReference"`
-	RequestedPrice   *float64       `json:"requestedPrice"`
-	ID               string         `gorm:"primaryKey;type:uuid" json:"id"`
-	SalonID          string         `gorm:"not null" json:"salonId"`
-	Salon            Salon          `gorm:"foreignKey:SalonID" json:"salon,omitempty"`
-	PlanID           string         `gorm:"not null" json:"planId"`
-	Plan             *Plan          `gorm:"foreignKey:PlanID" json:"plan,omitempty"`
-	Status           string         `gorm:"default:TRIAL" json:"status"` // ACTIVE | CANCELED | TRIAL | EXPIRED
-	Price            float64        `gorm:"type:decimal(10,2)" json:"price"`
-	TrialEnds        *time.Time     `json:"trialEnds"`
-	CreatedAt        time.Time      `json:"createdAt"`
-	UpdatedAt        time.Time      `json:"updatedAt"`
-	DeletedAt        gorm.DeletedAt `gorm:"index" json:"-"`
+	CurrentPeriodEnd       *time.Time     `json:"currentPeriodEnd"`
+	PendingPlanID          *string        `json:"pendingPlanId"`
+	PaymentReference       string         `json:"paymentReference"`
+	RequestedPrice         *float64       `json:"requestedPrice"`
+	CancelAtPeriodEnd      bool           `gorm:"column:cancel_at_period_end;not null;default:false" json:"cancelAtPeriodEnd"`
+	CanceledAt             *time.Time     `gorm:"column:canceled_at" json:"canceledAt,omitempty"`
+	CancellationReason     string         `gorm:"column:cancellation_reason;not null;default:''" json:"cancellationReason,omitempty"`
+	RenewalNotifiedAt      *time.Time     `gorm:"column:renewal_notified_at" json:"renewalNotifiedAt,omitempty"`
+	PaymentFailedAt        *time.Time     `gorm:"column:payment_failed_at" json:"paymentFailedAt,omitempty"`
+	ExternalSubscriptionID string         `gorm:"column:external_subscription_id;not null;default:''" json:"externalSubscriptionId,omitempty"`
+	ID                     string         `gorm:"primaryKey;type:uuid" json:"id"`
+	SalonID                string         `gorm:"not null" json:"salonId"`
+	Salon                  Salon          `gorm:"foreignKey:SalonID" json:"salon,omitempty"`
+	PlanID                 string         `gorm:"not null" json:"planId"`
+	Plan                   *Plan          `gorm:"foreignKey:PlanID" json:"plan,omitempty"`
+	Status                 string         `gorm:"default:TRIAL" json:"status"` // ACTIVE | CANCELED | TRIAL | EXPIRED | LATE | BLOCKED
+	Price                  float64        `gorm:"type:decimal(10,2)" json:"price"`
+	TrialEnds              *time.Time     `json:"trialEnds"`
+	CreatedAt              time.Time      `json:"createdAt"`
+	UpdatedAt              time.Time      `json:"updatedAt"`
+	DeletedAt              gorm.DeletedAt `gorm:"index" json:"-"`
 }
 
 func (s *Subscription) BeforeCreate(tx *gorm.DB) error {
@@ -271,19 +283,95 @@ func (a *AdminAuditLog) BeforeCreate(tx *gorm.DB) error {
 	return nil
 }
 
-// Payment records administrator-confirmed subscription receipts. Reference is unique across salons.
+// Payment records confirmed subscription receipts. Reference is unique across salons.
 type Payment struct {
-	ID             string    `gorm:"primaryKey;type:uuid" json:"id"`
-	SubscriptionID string    `gorm:"not null" json:"subscriptionId"`
-	Reference      string    `gorm:"uniqueIndex;not null" json:"reference"`
-	Amount         float64   `gorm:"type:decimal(10,2);not null" json:"amount"`
-	ApprovedBy     string    `gorm:"not null" json:"approvedBy"`
-	CreatedAt      time.Time `json:"createdAt"`
+	ID             string     `gorm:"primaryKey;type:uuid" json:"id"`
+	SubscriptionID string     `gorm:"not null" json:"subscriptionId"`
+	Reference      string     `gorm:"uniqueIndex;not null" json:"reference"`
+	Amount         float64    `gorm:"type:decimal(10,2);not null" json:"amount"`
+	ApprovedBy     string     `gorm:"not null" json:"approvedBy"`
+	Status         string     `gorm:"not null;default:paid" json:"status"`
+	Provider       string     `gorm:"not null;default:manual_pix" json:"provider"`
+	RefundedAt     *time.Time `json:"refundedAt,omitempty"`
+	CreatedAt      time.Time  `json:"createdAt"`
 }
 
 func (p *Payment) BeforeCreate(tx *gorm.DB) error {
 	if p.ID == "" {
 		p.ID = newUUID()
+	}
+	return nil
+}
+
+type PasswordResetToken struct {
+	ID        string     `gorm:"primaryKey;type:uuid" json:"id"`
+	UserID    string     `gorm:"not null;index" json:"userId"`
+	TokenHash string     `gorm:"uniqueIndex;not null" json:"-"`
+	ExpiresAt time.Time  `gorm:"not null;index" json:"expiresAt"`
+	UsedAt    *time.Time `json:"usedAt,omitempty"`
+	RequestIP string     `gorm:"not null;default:''" json:"-"`
+	CreatedAt time.Time  `json:"createdAt"`
+}
+
+func (p *PasswordResetToken) BeforeCreate(tx *gorm.DB) error {
+	if p.ID == "" {
+		p.ID = newUUID()
+	}
+	return nil
+}
+
+type ConsentRecord struct {
+	ID          string    `gorm:"primaryKey;type:uuid" json:"id"`
+	UserID      *string   `gorm:"index" json:"userId,omitempty"`
+	SalonID     *string   `gorm:"index" json:"salonId,omitempty"`
+	ConsentType string    `gorm:"not null" json:"consentType"`
+	Version     string    `gorm:"not null" json:"version"`
+	Granted     bool      `gorm:"not null;default:true" json:"granted"`
+	Metadata    string    `gorm:"type:text;not null;default:'{}'" json:"metadata"`
+	IPAddress   string    `gorm:"not null;default:''" json:"-"`
+	UserAgent   string    `gorm:"not null;default:''" json:"-"`
+	CreatedAt   time.Time `json:"createdAt"`
+}
+
+func (c *ConsentRecord) BeforeCreate(tx *gorm.DB) error {
+	if c.ID == "" {
+		c.ID = newUUID()
+	}
+	return nil
+}
+
+type RefundRequest struct {
+	ID             string     `gorm:"primaryKey;type:uuid" json:"id"`
+	Protocol       string     `gorm:"uniqueIndex;not null" json:"protocol"`
+	SalonID        string     `gorm:"not null;index" json:"salonId"`
+	SubscriptionID string     `gorm:"not null" json:"subscriptionId"`
+	PaymentID      string     `gorm:"not null" json:"paymentId"`
+	UserID         string     `gorm:"not null" json:"userId"`
+	Amount         float64    `gorm:"type:decimal(10,2);not null" json:"amount"`
+	Reason         string     `gorm:"not null;default:''" json:"reason"`
+	Status         string     `gorm:"not null;default:pending" json:"status"`
+	CreatedAt      time.Time  `json:"createdAt"`
+	ResolvedAt     *time.Time `json:"resolvedAt,omitempty"`
+}
+
+func (r *RefundRequest) BeforeCreate(tx *gorm.DB) error {
+	if r.ID == "" {
+		r.ID = newUUID()
+	}
+	return nil
+}
+
+type BillingWebhookEvent struct {
+	ID          string    `gorm:"primaryKey;type:uuid" json:"id"`
+	EventID     string    `gorm:"uniqueIndex;not null" json:"eventId"`
+	Provider    string    `gorm:"not null" json:"provider"`
+	EventType   string    `gorm:"not null" json:"eventType"`
+	ProcessedAt time.Time `json:"processedAt"`
+}
+
+func (e *BillingWebhookEvent) BeforeCreate(tx *gorm.DB) error {
+	if e.ID == "" {
+		e.ID = newUUID()
 	}
 	return nil
 }

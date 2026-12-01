@@ -1,11 +1,13 @@
 import { CurrencyInput } from "@/components/FormattedInputs";
 import { parseCurrency } from "@/utils/formatters";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui";
+import { useNavigate } from "react-router-dom";
+import { Button, Badge } from "@/components/ui";
 import { api } from "@/lib/api";
-import { MapPin, Copy, Check, ExternalLink, Sparkles } from "lucide-react";
+import { MapPin, Copy, Check, ExternalLink, Sparkles, CreditCard, Receipt, ShieldCheck, KeyRound, Download, Trash2, RotateCcw } from "lucide-react";
 
 export function ConfiguracoesView() {
+  const navigate = useNavigate();
   const [name, setName] = useState(""); const [pixKey, setPixKey] = useState(""); const [document, setDocument] = useState("");
   const [phone, setPhone] = useState(""); const [instagram, setInstagram] = useState(""); const [pixName, setPixName] = useState("");
   const [slug, setSlug] = useState("");
@@ -13,6 +15,26 @@ export function ConfiguracoesView() {
   const [address, setAddress] = useState({ zipCode: "", street: "", number: "", district: "", city: "", state: "" });
   const [depositPolicy, setDepositPolicy] = useState("required"); const [depositType, setDepositType] = useState("percentage"); const [depositValue, setDepositValue] = useState("20");
   const [message, setMessage] = useState(""); const [loaded, setLoaded] = useState(false); const [saving, setSaving] = useState(false);
+
+  // Assinatura, Recibos e Reembolso
+  const [billing, setBilling] = useState<any>(null);
+  const [billingMsg, setBillingMsg] = useState("");
+  const [cancelReason, setCancelReason] = useState("");
+  const [receiptModal, setReceiptModal] = useState<any>(null);
+
+  // Segurança & 2FA
+  const [mfaEnabled, setMfaEnabled] = useState(false);
+  const [mfaSetup, setMfaSetup] = useState<{ secret: string; otpauthUri: string } | null>(null);
+  const [mfaCode, setMfaCode] = useState("");
+  const [mfaDisablePass, setMfaDisablePass] = useState("");
+  const [secMsg, setSecMsg] = useState("");
+  const [curPass, setCurPass] = useState("");
+  const [newPass, setNewPass] = useState("");
+
+  const loadBillingAndSecurity = () => {
+    api("/salon/subscription").then(setBilling).catch(() => {});
+    api("/auth/mfa/status").then(d => setMfaEnabled(Boolean(d?.mfaEnabled))).catch(() => {});
+  };
 
   useEffect(() => {
     api("/salon/details").then(data => {
@@ -29,6 +51,7 @@ export function ConfiguracoesView() {
       setDepositValue(String(data.depositValue ?? 20));
       setLoaded(true);
     }).catch(error => setMessage(error.message));
+    loadBillingAndSecurity();
   }, []);
 
   const publicUrl = slug ? `${window.location.origin}/s/${slug}` : "";
@@ -203,6 +226,224 @@ export function ConfiguracoesView() {
           {saving ? "Salvando..." : "Salvar alterações"}
         </Button>
       </form>
+
+      {/* Assinatura, Recibos, Cancelamento e Reembolso (CDC) */}
+      <section className="bg-card border border-border rounded-2xl p-4 sm:p-6 space-y-4 shadow-xs">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <CreditCard className="w-5 h-5 text-primary" />
+            <h2 className="font-serif text-lg font-bold">Assinatura, Recibos &amp; Reembolso (CDC)</h2>
+          </div>
+          {billing?.subscription?.status && (
+            <Badge variant={billing.allowsAccess ? "success" : "warning"}>{billing.subscription.status}</Badge>
+          )}
+        </div>
+
+        {billingMsg && <p role="status" className="p-3 rounded-xl bg-secondary border border-border text-xs">{billingMsg}</p>}
+
+        {billing?.subscription && (
+          <div className="text-xs text-muted-foreground space-y-1">
+            <div>Plano atual: <strong className="text-foreground">{billing.plan?.name || "—"}</strong></div>
+            {billing.subscription.currentPeriodEnd && (
+              <div>Válido até: <strong className="text-foreground">{new Date(billing.subscription.currentPeriodEnd).toLocaleDateString("pt-BR")}</strong></div>
+            )}
+            {billing.subscription.cancelAtPeriodEnd && (
+              <div className="text-amber-700 font-medium">Cancelamento agendado para o fim do ciclo atual (sem novas cobranças).</div>
+            )}
+          </div>
+        )}
+
+        {Array.isArray(billing?.payments) && billing.payments.length > 0 && (
+          <div className="space-y-2 pt-2 border-t border-border">
+            <div className="text-xs font-semibold text-foreground">Histórico de Pagamentos e Recibos</div>
+            {billing.payments.map((p: any) => (
+              <div key={p.id} className="flex items-center justify-between gap-2 text-xs p-2.5 rounded-xl bg-muted/30 border border-border/60">
+                <div>
+                  <span className="font-semibold text-foreground">R$ {Number(p.amount).toFixed(2)}</span>{" "}
+                  <span className="text-muted-foreground">• {new Date(p.createdAt).toLocaleDateString("pt-BR")} • {p.status}</span>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => api(`/salon/payments/${p.id}/receipt`).then(setReceiptModal).catch(e => setBillingMsg(e.message))}
+                >
+                  <Receipt className="w-3.5 h-3.5 mr-1" /> Recibo
+                </Button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {receiptModal && (
+          <div className="p-4 rounded-xl bg-background border border-primary/30 text-xs space-y-1.5">
+            <div className="flex justify-between items-center font-bold text-foreground">
+              <span>Recibo {receiptModal.receiptNumber}</span>
+              <button type="button" onClick={() => setReceiptModal(null)} className="text-primary underline cursor-pointer">Fechar</button>
+            </div>
+            <div>Fornecedor: {receiptModal.providerName} (CNPJ: {receiptModal.providerCnpj})</div>
+            <div>Salão: {receiptModal.salonName} • Plano: {receiptModal.planName}</div>
+            <div>Valor: R$ {Number(receiptModal.amount).toFixed(2)} ({receiptModal.status}) • Ref.: {receiptModal.reference}</div>
+            <div className="text-muted-foreground">{receiptModal.cdcNotice}</div>
+          </div>
+        )}
+
+        <div className="pt-2 border-t border-border space-y-3">
+          <input
+            value={cancelReason}
+            onChange={e => setCancelReason(e.target.value)}
+            placeholder="Motivo opcional do cancelamento ou reembolso..."
+            className="w-full h-10 rounded-xl border border-border px-3 text-xs bg-background outline-none focus:border-primary"
+          />
+          <div className="flex flex-wrap gap-2">
+            {billing?.refundEligible && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  try {
+                    const res = await api("/salon/subscription/refund-request", {
+                      method: "POST",
+                      body: JSON.stringify({ reason: cancelReason || "Direito de arrependimento (7 dias CDC)" }),
+                    });
+                    setBillingMsg(res.message);
+                    loadBillingAndSecurity();
+                  } catch (e) {
+                    setBillingMsg((e as Error).message);
+                  }
+                }}
+              >
+                <RotateCcw className="w-3.5 h-3.5 mr-1" /> Solicitar Reembolso (CDC 7 dias)
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="text-red-700 border-red-200 hover:bg-red-50"
+              onClick={async () => {
+                if (!window.confirm("Deseja cancelar sua assinatura sem multas?")) return;
+                try {
+                  const res = await api("/salon/subscription/cancel", {
+                    method: "POST",
+                    body: JSON.stringify({ reason: cancelReason }),
+                  });
+                  setBillingMsg(res.message);
+                  loadBillingAndSecurity();
+                } catch (e) {
+                  setBillingMsg((e as Error).message);
+                }
+              }}
+            >
+              Cancelar assinatura (sem multa)
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Segurança da Conta (Alterar Senha + 2FA) */}
+      <section className="bg-card border border-border rounded-2xl p-4 sm:p-6 space-y-4 shadow-xs">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-primary" />
+            <h2 className="font-serif text-lg font-bold">Segurança da Conta &amp; 2FA (TOTP)</h2>
+          </div>
+          <Badge variant={mfaEnabled ? "success" : "outline"}>{mfaEnabled ? "2FA Ativo" : "2FA Desativado"}</Badge>
+        </div>
+
+        {secMsg && <p role="status" className="p-3 rounded-xl bg-secondary border border-border text-xs">{secMsg}</p>}
+
+        <div className="grid sm:grid-cols-3 gap-2">
+          <input type="password" value={curPass} onChange={e => setCurPass(e.target.value)} placeholder="Senha atual" className="h-10 rounded-xl border border-border px-3 text-xs bg-background" />
+          <input type="password" value={newPass} onChange={e => setNewPass(e.target.value)} placeholder="Nova senha (mín. 8)" className="h-10 rounded-xl border border-border px-3 text-xs bg-background" />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={async () => {
+              try {
+                const res = await api("/auth/change-password", { method: "POST", body: JSON.stringify({ currentPassword: curPass, newPassword: newPass }) });
+                if (res.token) localStorage.setItem("token", res.token);
+                setCurPass(""); setNewPass("");
+                setSecMsg(res.message);
+              } catch (e) { setSecMsg((e as Error).message); }
+            }}
+          >
+            <KeyRound className="w-3.5 h-3.5 mr-1" /> Alterar senha
+          </Button>
+        </div>
+
+        <div className="pt-3 border-t border-border space-y-3">
+          {!mfaEnabled && !mfaSetup && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => api("/auth/mfa/setup", { method: "POST" }).then(setMfaSetup).catch(e => setSecMsg(e.message))}
+            >
+              Ativar Autenticação em Duas Etapas (2FA)
+            </Button>
+          )}
+          {mfaSetup && !mfaEnabled && (
+            <div className="p-3.5 rounded-xl bg-muted/40 border border-border space-y-2 text-xs">
+              <div>Adicione esta chave no Google Authenticator ou Authy: <strong className="font-mono select-all">{mfaSetup.secret}</strong></div>
+              <div className="flex gap-2">
+                <input value={mfaCode} onChange={e => setMfaCode(e.target.value.replace(/\D/g, ""))} maxLength={6} placeholder="Código 6 dígitos" className="h-9 rounded-lg border border-border px-3 font-mono bg-background" />
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={async () => {
+                    try {
+                      const res = await api("/auth/mfa/enable", { method: "POST", body: JSON.stringify({ code: mfaCode }) });
+                      setMfaEnabled(true); setMfaSetup(null); setMfaCode("");
+                      setSecMsg(res.message);
+                    } catch (e) { setSecMsg((e as Error).message); }
+                  }}
+                >
+                  Confirmar 2FA
+                </Button>
+              </div>
+            </div>
+          )}
+          {mfaEnabled && (
+            <div className="flex flex-wrap gap-2 items-center">
+              <input type="password" value={mfaDisablePass} onChange={e => setMfaDisablePass(e.target.value)} placeholder="Senha atual" className="h-9 rounded-lg border border-border px-3 text-xs bg-background" />
+              <input value={mfaCode} onChange={e => setMfaCode(e.target.value.replace(/\D/g, ""))} maxLength={6} placeholder="Código 2FA" className="h-9 rounded-lg border border-border px-3 text-xs font-mono bg-background w-28" />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  try {
+                    const res = await api("/auth/mfa/disable", { method: "POST", body: JSON.stringify({ password: mfaDisablePass, code: mfaCode }) });
+                    setMfaEnabled(false); setMfaDisablePass(""); setMfaCode("");
+                    setSecMsg(res.message);
+                  } catch (e) { setSecMsg((e as Error).message); }
+                }}
+              >
+                Desativar 2FA
+              </Button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Privacidade e Direitos LGPD */}
+      <section className="bg-card border border-border rounded-2xl p-4 sm:p-6 space-y-3 shadow-xs">
+        <h2 className="font-serif text-lg font-bold">Privacidade &amp; Seus Dados (LGPD)</h2>
+        <p className="text-xs text-muted-foreground">
+          Exerça seus direitos de acesso, portabilidade e exclusão definitiva da conta conforme a Lei nº 13.709/2018.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={() => navigate("/minha-conta/privacidade")}>
+            <Download className="w-3.5 h-3.5 mr-1" /> Exportar meus dados / Excluir conta
+          </Button>
+          <Button type="button" variant="ghost" size="sm" className="text-red-700" onClick={() => navigate("/minha-conta/privacidade")}>
+            <Trash2 className="w-3.5 h-3.5 mr-1" /> Solicitar exclusão
+          </Button>
+        </div>
+      </section>
     </div>
   );
 }

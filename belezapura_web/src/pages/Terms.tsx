@@ -13,6 +13,7 @@ import {
   AlertCircle 
 } from "lucide-react";
 import { Button, Badge } from "@/components/ui";
+import { ProviderFooter } from "@/components/ProviderFooter";
 
 export default function Terms() {
   const navigate = useNavigate();
@@ -289,11 +290,7 @@ export default function Terms() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-border bg-card py-8 mt-12">
-        <div className="max-w-5xl mx-auto px-5 text-center text-xs text-muted-foreground">
-          © 2026 BelezaPura Tecnologia. Todos os direitos reservados.
-        </div>
-      </footer>
+      <ProviderFooter />
     </div>
   );
 }

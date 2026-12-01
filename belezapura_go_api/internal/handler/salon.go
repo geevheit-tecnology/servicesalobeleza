@@ -346,8 +346,8 @@ func UpgradePlan(c *gin.Context) {
 func CreateSalonClient(c *gin.Context) {
 	salonID := c.GetString("salonId")
 	var body struct {
-		Name  string   `json:"name" binding:"required"`
-		Phone *string  `json:"phone"`
+		Name  string   `json:"name" binding:"required,max=140"`
+		Phone *string  `json:"phone" binding:"omitempty,max=30"`
 		Tags  []string `json:"tags"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
@@ -384,9 +384,9 @@ func UpdateSalonClient(c *gin.Context) {
 	}
 
 	var body struct {
-		Name   *string  `json:"name"`
-		Phone  *string  `json:"phone"`
-		Status *string  `json:"status"`
+		Name   *string  `json:"name" binding:"omitempty,max=140"`
+		Phone  *string  `json:"phone" binding:"omitempty,max=30"`
+		Status *string  `json:"status" binding:"omitempty,oneof=active inactive"`
 		Tags   []string `json:"tags"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {

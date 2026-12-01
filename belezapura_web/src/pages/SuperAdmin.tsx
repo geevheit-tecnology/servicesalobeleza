@@ -1,6 +1,6 @@
 import { api } from "@/lib/api";
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Navigate } from "react-router-dom";
 import {
   LayoutDashboard, Store, Building2, CreditCard, Package, Users, HeadphonesIcon,
   Settings, TrendingUp, ArrowUpRight, ArrowDownRight, Bell, ChevronDown, MoreHorizontal,
@@ -2548,7 +2548,7 @@ export default function SuperAdmin() {
     const role  = localStorage.getItem('role');
 
     if (!token || role !== 'superadmin') {
-      navigate('/login', { replace: true });
+      navigate('/login-admin', { replace: true });
       return;
     }
 
@@ -2558,6 +2558,10 @@ export default function SuperAdmin() {
 
     refreshAllData();
   }, [navigate]);
+
+  if (!localStorage.getItem('token') || localStorage.getItem('role') !== 'superadmin') {
+    return <Navigate to="/login-admin" replace />;
+  }
 
   const renderContent = () => {
     switch (activeSection) {

@@ -22,7 +22,7 @@ services:
       - SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY}
       # Integração com o container do WhatsApp
       - WHATSAPP_API_URL=http://whatsapp:8080
-      - WHATSAPP_API_KEY=${WHATSAPP_API_KEY:-belezapura_secret_token_2026}
+      - WHATSAPP_API_KEY=${WHATSAPP_API_KEY:?WHATSAPP_API_KEY must be set}
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3050/health"]
       interval: 30s
@@ -43,7 +43,7 @@ services:
       - "8084:8080"
     environment:
       - SERVER_URL=${WHATSAPP_SERVER_URL:-http://localhost:8084}
-      - AUTHENTICATION_API_KEY=${WHATSAPP_API_KEY:-belezapura_secret_token_2026}
+      - AUTHENTICATION_API_KEY=${WHATSAPP_API_KEY:?WHATSAPP_API_KEY must be set}
       - AUTHENTICATION_EXPOSE_IN_FETCH_INSTANCES=true
       - DATABASE_ENABLED=true
       - DATABASE_PROVIDER=postgresql
@@ -69,7 +69,7 @@ services:
     image: redis:7-alpine
     container_name: belezapura_redis
     restart: unless-stopped
-    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-belezapura_redis_secret}
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD must be set}
     volumes:
       - redis_data:/data
     networks:

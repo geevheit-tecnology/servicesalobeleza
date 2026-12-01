@@ -7,6 +7,8 @@ export default function Login() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
+  const [mfaRequired, setMfaRequired] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState("Entrando...");
   const [error, setError] = useState("");
@@ -45,7 +47,7 @@ export default function Login() {
       const res = await fetch(`${api}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: cleanEmail, password }),
+        body: JSON.stringify({ email: cleanEmail, password, ...(mfaRequired ? { mfaCode } : {}) }),
         signal: controller.signal
       });
 
@@ -56,6 +58,9 @@ export default function Login() {
       const data = await res.json();
 
       if (!res.ok) {
+        if (data.mfaRequired) {
+          setMfaRequired(true);
+        }
         throw new Error(data.error || "Erro ao fazer login. Verifique seus dados.");
       }
 
@@ -153,13 +158,29 @@ export default function Login() {
               <div className="flex justify-end mt-2">
                 <button
                   type="button"
-                  onClick={() => navigate("/contato")}
+                  onClick={() => navigate("/recuperar-senha")}
                   className="text-xs text-primary hover:underline bg-transparent border-0 p-0 cursor-pointer"
                 >
-                  Esqueceu a senha? Fale com o suporte
+                  Esqueceu a senha? Recuperar acesso
                 </button>
               </div>
             </div>
+
+            {mfaRequired && (
+              <div>
+                <label className="text-sm font-medium block mb-1.5 text-muted-foreground">Código 2FA (6 dígitos)</label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={mfaCode}
+                  onChange={e => setMfaCode(e.target.value.replace(/\D/g, ""))}
+                  placeholder="000000"
+                  className="w-full h-12 rounded-xl border border-border px-3 text-center tracking-widest font-mono text-base outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 bg-background transition-all"
+                  required
+                />
+              </div>
+            )}
 
             <Button type="submit" size="lg" className="w-full h-12 text-base font-semibold shadow-md" disabled={loading}>
               {loading ? (

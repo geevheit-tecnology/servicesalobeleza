@@ -2,7 +2,6 @@ package handler
 
 import (
 	"encoding/json"
-	"github.com/google/uuid"
 	"math"
 	"net/http"
 	"regexp"
@@ -11,13 +10,14 @@ import (
 	"time"
 	"unicode"
 
-	"belezapura_go_api/internal/db"
-	"belezapura_go_api/internal/middleware"
-
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 	"golang.org/x/text/transform"
 	"golang.org/x/text/unicode/norm"
+
+	"belezapura_go_api/internal/db"
+	"belezapura_go_api/internal/middleware"
 )
 
 type serviceReq struct {
@@ -58,9 +58,12 @@ type onboardingRequest struct {
 	Cover         *string           `json:"cover"`
 	Gallery       []string          `json:"gallery"`
 	MainColor     *string           `json:"mainColor"`
-	Services      []serviceReq      `json:"services"`
-	Professionals []professionalReq `json:"professionals"`
-	Schedule      []scheduleReq     `json:"schedule"`
+	Services       []serviceReq      `json:"services"`
+	Professionals  []professionalReq `json:"professionals"`
+	Schedule       []scheduleReq     `json:"schedule"`
+	AcceptedTerms  *bool             `json:"acceptedTerms"`
+	TermsVersion   string            `json:"termsVersion" binding:"max=40"`
+	PrivacyVersion string            `json:"privacyVersion" binding:"max=40"`
 }
 
 // slugify converts a string to a URL-safe slug
@@ -119,7 +122,11 @@ func Onboarding(c *gin.Context) {
 	}
 	var req onboardingRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Dados de cadastro inválidos. Revise nome, e-mail e senha (mínimo 6 caracteres)."})
+		return
+	}
+	if req.AcceptedTerms != nil && !*req.AcceptedTerms {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "É necessário aceitar os Termos de Uso e a Política de Privacidade para criar sua conta."})
 		return
 	}
 
@@ -263,17 +270,53 @@ func Onboarding(c *gin.Context) {
 		return
 	}
 
+	now := time.Now()
+	termsVer := strings.TrimSpace(req.TermsVersion)
+	if termsVer == "" {
+		termsVer = "2026-11"
+	}
+	privacyVer := strings.TrimSpace(req.PrivacyVersion)
+	if privacyVer == "" {
+		privacyVer = "2026-11"
+	}
+	clientIP := middleware.RealClientIP(c)
+	var acceptedAt *time.Time
+	if req.AcceptedTerms == nil || *req.AcceptedTerms {
+		acceptedAt = &now
+	}
+
 	user := db.User{
-		Email:    cleanEmail,
-		Password: string(hashed),
-		Name:     "Admin " + req.SalonName,
-		Role:     "owner",
-		SalonID:  &salon.ID,
+		Email:           cleanEmail,
+		Password:        string(hashed),
+		Name:            "Admin " + req.SalonName,
+		Role:            "owner",
+		SalonID:         &salon.ID,
+		TermsAcceptedAt: acceptedAt,
+		TermsVersion:    termsVer,
+		PrivacyVersion:  privacyVer,
+		TermsAcceptedIP: clientIP,
 	}
 	if err := tx.Create(&user).Error; err != nil {
 		tx.Rollback()
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Erro ao criar usuário."})
 		return
+	}
+
+	if acceptedAt != nil {
+		ua := c.GetHeader("User-Agent")
+		if len(ua) > 300 {
+			ua = ua[:300]
+		}
+		_ = tx.Create(&db.ConsentRecord{
+			UserID:      &user.ID,
+			SalonID:     &salon.ID,
+			ConsentType: "terms_and_privacy",
+			Version:     termsVer + "/" + privacyVer,
+			Granted:     true,
+			Metadata:    `{"source":"onboarding"}`,
+			IPAddress:   clientIP,
+			UserAgent:   ua,
+		}).Error
 	}
 
 	// Insert services

@@ -15,6 +15,7 @@ import (
 	"gorm.io/gorm/clause"
 
 	"belezapura_go_api/internal/db"
+	"belezapura_go_api/internal/mailer"
 )
 
 // ─── Super Admin ─────────────────────────────────────────────────────────────
@@ -613,6 +614,9 @@ func UpdateSubscriptionStatus(c *gin.Context) {
 		c.JSON(400, gin.H{"error": "Status inválido. Trial não pode ser reiniciado."})
 		return
 	}
+	var receiptEmail, receiptSalonName, receiptPlanName, receiptRef string
+	var receiptAmount float64
+	var receiptPeriodEnd time.Time
 	err := db.DB.Transaction(func(tx *gorm.DB) error {
 		var sub db.Subscription
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&sub, "id = ?", c.Param("id")).Error; err != nil {
@@ -672,7 +676,7 @@ func UpdateSubscriptionStatus(c *gin.Context) {
 					return bookingError{409, "Reduza a equipe ativa antes de aprovar este plano."}
 				}
 			}
-			payment := db.Payment{SubscriptionID: sub.ID, Reference: ref, Amount: finalPrice, ApprovedBy: c.GetString("userId")}
+			payment := db.Payment{SubscriptionID: sub.ID, Reference: ref, Amount: finalPrice, ApprovedBy: c.GetString("userId"), Status: "paid", Provider: "manual_pix"}
 			if err := tx.Create(&payment).Error; err != nil {
 				return err
 			}
@@ -688,10 +692,31 @@ func UpdateSubscriptionStatus(c *gin.Context) {
 			updates["pending_plan_id"] = nil
 			updates["requested_price"] = nil
 			updates["payment_reference"] = ref
+			updates["cancel_at_period_end"] = false
+			updates["canceled_at"] = nil
+			updates["payment_failed_at"] = nil
+			updates["renewal_notified_at"] = nil
+
+			var owner db.User
+			if tx.Where("salon_id = ? AND role = ?", sub.SalonID, "owner").First(&owner).Error == nil {
+				receiptEmail = owner.Email
+			}
+			var salon db.Salon
+			if tx.First(&salon, "id = ?", sub.SalonID).Error == nil {
+				receiptSalonName = salon.Name
+			}
+			receiptPlanName = plan.Name
+			receiptRef = ref
+			receiptAmount = finalPrice
+			receiptPeriodEnd = end
 		}
 		if status == "CANCELED" || status == "BLOCKED" {
 			updates["pending_plan_id"] = nil
 			updates["requested_price"] = nil
+			if status == "CANCELED" {
+				now := time.Now()
+				updates["canceled_at"] = &now
+			}
 		}
 		if err := tx.Model(&sub).Updates(updates).Error; err != nil {
 			return err
@@ -701,6 +726,9 @@ func UpdateSubscriptionStatus(c *gin.Context) {
 	if err != nil {
 		bookingFailure(c, err)
 		return
+	}
+	if receiptEmail != "" {
+		mailer.SendPaymentReceipt(receiptEmail, receiptSalonName, receiptPlanName, receiptRef, receiptAmount, receiptPeriodEnd)
 	}
 	c.JSON(200, gin.H{"message": "Assinatura atualizada."})
 }
@@ -740,14 +768,39 @@ func GetUsers(c *gin.Context) {
 	c.JSON(http.StatusOK, result)
 }
 
+func normalizeAdminRole(role string) string {
+	switch strings.ToLower(strings.TrimSpace(role)) {
+	case "", "superadmin", "admin":
+		return "superadmin"
+	case "owner":
+		return "owner"
+	default:
+		return ""
+	}
+}
+
 func CreateUser(c *gin.Context) {
 	var req adminUserRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Dados do usuário inválidos."})
 		return
 	}
-	if strings.TrimSpace(req.Name) == "" || strings.TrimSpace(req.Email) == "" || strings.TrimSpace(req.Password) == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Nome, e-mail e senha são obrigatórios."})
+	if strings.TrimSpace(req.Name) == "" || strings.TrimSpace(req.Email) == "" || len(strings.TrimSpace(req.Password)) < 8 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Nome, e-mail e senha (mínimo 8 caracteres) são obrigatórios."})
+		return
+	}
+
+	role := normalizeAdminRole(req.Role)
+	if role == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Perfil de acesso inválido. Use superadmin ou owner."})
+		return
+	}
+	status := strings.ToLower(strings.TrimSpace(req.Status))
+	if status == "" {
+		status = "active"
+	}
+	if status != "active" && status != "inactive" && status != "blocked" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Status de usuário inválido."})
 		return
 	}
 
@@ -755,15 +808,6 @@ func CreateUser(c *gin.Context) {
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Erro ao processar senha."})
 		return
-	}
-
-	role := req.Role
-	if role == "" {
-		role = "admin"
-	}
-	status := req.Status
-	if status == "" {
-		status = "active"
 	}
 
 	user := db.User{
@@ -788,7 +832,7 @@ func UpdateUser(c *gin.Context) {
 	id := c.Param("id")
 	var req adminUserRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Dados do usuário inválidos."})
 		return
 	}
 
@@ -810,12 +854,26 @@ func UpdateUser(c *gin.Context) {
 		updates["email"] = strings.ToLower(strings.TrimSpace(req.Email))
 	}
 	if strings.TrimSpace(req.Role) != "" {
-		updates["role"] = strings.TrimSpace(req.Role)
+		role := normalizeAdminRole(req.Role)
+		if role == "" {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Perfil de acesso inválido."})
+			return
+		}
+		updates["role"] = role
 	}
 	if strings.TrimSpace(req.Status) != "" {
-		updates["status"] = strings.TrimSpace(req.Status)
+		status := strings.ToLower(strings.TrimSpace(req.Status))
+		if status != "active" && status != "inactive" && status != "blocked" {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Status de usuário inválido."})
+			return
+		}
+		updates["status"] = status
 	}
 	if strings.TrimSpace(req.Password) != "" {
+		if len(strings.TrimSpace(req.Password)) < 8 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "A senha deve conter pelo menos 8 caracteres."})
+			return
+		}
 		hashed, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Erro ao processar senha."})
@@ -836,10 +894,22 @@ func UpdateUser(c *gin.Context) {
 
 func DeleteUser(c *gin.Context) {
 	id := c.Param("id")
+	if id == c.GetString("userId") {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Você não pode remover a própria conta administrativa ativa."})
+		return
+	}
 	var user db.User
 	if err := db.DB.First(&user, "id = ?", id).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Usuário não encontrado."})
 		return
+	}
+	if user.Role == "superadmin" {
+		var superAdmins int64
+		db.DB.Model(&db.User{}).Where("role = ? AND status = ? AND id <> ?", "superadmin", "active", user.ID).Count(&superAdmins)
+		if superAdmins == 0 {
+			c.JSON(http.StatusConflict, gin.H{"error": "Não é possível remover o último superadmin ativo da plataforma."})
+			return
+		}
 	}
 
 	if err := db.DB.Delete(&user).Error; err != nil {

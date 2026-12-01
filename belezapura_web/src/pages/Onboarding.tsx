@@ -308,7 +308,10 @@ export default function Onboarding({ onFinish }: { onFinish: () => void }) {
           cover,
           gallery,
           mainColor,
-          planId: selectedPlanId
+          planId: selectedPlanId,
+          acceptedTerms: true,
+          termsVersion: "2026-11",
+          privacyVersion: "2026-11"
         };
 
         const res = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3050'}/api/public/onboarding`, {

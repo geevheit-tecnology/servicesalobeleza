@@ -11,6 +11,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"belezapura_go_api/internal/security"
 )
 
 var httpClient = &http.Client{
@@ -76,7 +78,7 @@ func SendTextMessage(phone, text string) error {
 		return fmt.Errorf("whatsapp gateway status %d", resp.StatusCode)
 	}
 
-	log.Printf("[WhatsApp] Mensagem despachada com sucesso para %s", number)
+	log.Printf("[WhatsApp] Mensagem despachada com sucesso para %s", security.MaskPhone(number))
 	return nil
 }
 

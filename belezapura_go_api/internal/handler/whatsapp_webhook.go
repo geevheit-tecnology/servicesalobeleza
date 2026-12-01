@@ -11,6 +11,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"belezapura_go_api/internal/db"
+	"belezapura_go_api/internal/security"
 	"belezapura_go_api/internal/whatsapp"
 )
 
@@ -92,7 +93,8 @@ func WhatsAppWebhookHandler(c *gin.Context) {
 	}
 
 	lowerText := strings.ToLower(text)
-	log.Printf("[WhatsApp Webhook] Mensagem recebida de %s: %s", phone, text)
+	maskedPhone := security.MaskPhone(phone)
+	log.Printf("[WhatsApp Webhook] Evento recebido para telefone %s", maskedPhone)
 
 	// Busca o cliente pelo telefone (restrito ao salão se informado e com WhatsApp ativo)
 	var client db.Client
@@ -117,13 +119,13 @@ func WhatsAppWebhookHandler(c *gin.Context) {
 
 	if lowerText == "1" || strings.Contains(lowerText, "confirm") || strings.Contains(lowerText, "sim") {
 		db.DB.Model(&appt).Update("status", "confirmed")
-		log.Printf("[WhatsApp Auto] Agendamento %s confirmado via WhatsApp por %s", appt.ID, phone)
+		log.Printf("[WhatsApp Auto] Agendamento %s confirmado via WhatsApp por %s", appt.ID, maskedPhone)
 		if consumeWhatsAppQuota(appt.SalonID) {
 			_ = whatsapp.SendTextMessage(phone, "Perfeito! Sua presença está *confirmada*. Te esperamos!")
 		}
 	} else if lowerText == "2" || strings.Contains(lowerText, "cancel") || strings.Contains(lowerText, "não") {
 		db.DB.Model(&appt).Update("status", "cancelled")
-		log.Printf("[WhatsApp Auto] Agendamento %s cancelado via WhatsApp por %s", appt.ID, phone)
+		log.Printf("[WhatsApp Auto] Agendamento %s cancelado via WhatsApp por %s", appt.ID, maskedPhone)
 		if consumeWhatsAppQuota(appt.SalonID) {
 			_ = whatsapp.SendTextMessage(phone, "Seu agendamento foi *cancelado*. Caso queira reagendar, acesse o link do salão quando preferir.")
 		}

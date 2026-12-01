@@ -657,7 +657,7 @@ export default function Marketing() {
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-8 border-b border-[#EFE4E6]">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-[#C86D7D] flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5" /> Visão por dentro do sistema
+                  <Sparkles className="w-3.5 h-3.5" /> Visão por dentro do sistema (dados ilustrativos de exemplo)
                 </span>
                 <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#1F1A1C] mt-1">
                   Veja o que você controla no seu painel
@@ -1007,13 +1007,16 @@ export default function Marketing() {
                 geevheith-site.vercel.app
               </a>
             </p>
-            <p className="text-xs text-[#8C7A7F] mt-2">
+            <p className="text-xs text-[#6E6266] mt-2">
+              Fornecedor: <strong className="text-[#1F1A1C]">[RAZÃO SOCIAL]</strong> • CNPJ: <strong className="text-[#1F1A1C]">[CNPJ]</strong> • E-mail: <strong className="text-[#1F1A1C]">[E-MAIL]</strong>
+            </p>
+            <p className="text-xs text-[#8C7A7F] mt-1">
               © 2026 BelezaPura. Todos os direitos reservados.
             </p>
           </div>
 
           {/* Footer Links */}
-          <div className="flex flex-wrap items-center justify-center md:justify-end gap-6 text-sm font-medium text-[#5E5054]">
+          <div className="flex flex-wrap items-center justify-center md:justify-end gap-5 text-sm font-medium text-[#5E5054]">
             <button 
               onClick={() => { window.scrollTo({ top: 0, behavior: "smooth" }); navigate("/termos"); }}
               className="hover:text-[#9F4356] transition-colors cursor-pointer"
@@ -1027,6 +1030,18 @@ export default function Marketing() {
               Privacidade
             </button>
             <button 
+              onClick={() => { window.scrollTo({ top: 0, behavior: "smooth" }); navigate("/cookies"); }}
+              className="hover:text-[#9F4356] transition-colors cursor-pointer"
+            >
+              Cookies
+            </button>
+            <button 
+              onClick={() => { window.scrollTo({ top: 0, behavior: "smooth" }); navigate("/reembolso"); }}
+              className="hover:text-[#9F4356] transition-colors cursor-pointer"
+            >
+              Reembolso (CDC)
+            </button>
+            <button 
               onClick={() => { window.scrollTo({ top: 0, behavior: "smooth" }); navigate("/contato"); }}
               className="hover:text-[#9F4356] transition-colors cursor-pointer"
             >
@@ -1037,12 +1052,6 @@ export default function Marketing() {
               className="hover:text-[#9F4356] transition-colors cursor-pointer"
             >
               Login Salão
-            </button>
-            <button 
-              onClick={() => { window.scrollTo({ top: 0, behavior: "smooth" }); navigate("/login-admin"); }}
-              className="hover:text-[#9F4356] transition-colors cursor-pointer text-[#8C7A7F]"
-            >
-              Portal Admin
             </button>
           </div>
 

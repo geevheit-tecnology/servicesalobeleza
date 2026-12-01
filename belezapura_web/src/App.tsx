@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
+import { CookieBanner } from "@/components/CookieBanner";
 
 // Lazy load all pages for instant initial load and fast navigation
 const Marketing = lazy(() => import("@/pages/Marketing"));
@@ -12,6 +13,10 @@ const Login = lazy(() => import("@/pages/Login"));
 const SuperAdminLogin = lazy(() => import("@/pages/SuperAdminLogin"));
 const Terms = lazy(() => import("@/pages/Terms"));
 const Privacy = lazy(() => import("@/pages/Privacy"));
+const Cookies = lazy(() => import("@/pages/Cookies"));
+const RefundPolicy = lazy(() => import("@/pages/RefundPolicy"));
+const ResetPassword = lazy(() => import("@/pages/ResetPassword"));
+const AccountPrivacy = lazy(() => import("@/pages/AccountPrivacy"));
 const Contact = lazy(() => import("@/pages/Contact"));
 
 function PageLoader() {
@@ -45,6 +50,12 @@ export default function App() {
           <Route path="/termos-de-uso" element={<Terms />} />
           <Route path="/privacidade" element={<Privacy />} />
           <Route path="/politica-de-privacidade" element={<Privacy />} />
+          <Route path="/cookies" element={<Cookies />} />
+          <Route path="/politica-de-cookies" element={<Cookies />} />
+          <Route path="/reembolso" element={<RefundPolicy />} />
+          <Route path="/politica-de-reembolso" element={<RefundPolicy />} />
+          <Route path="/recuperar-senha" element={<ResetPassword />} />
+          <Route path="/minha-conta/privacidade" element={<AccountPrivacy />} />
           <Route path="/contato" element={<Contact />} />
           <Route path="/login" element={<Login />} />
           <Route path="/login-admin" element={<SuperAdminLogin />} />
@@ -57,6 +68,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
+      <CookieBanner />
     </BrowserRouter>
   );
 }
