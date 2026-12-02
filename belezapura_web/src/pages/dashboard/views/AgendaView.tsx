@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import {
-  Calendar as CalendarIcon, Clock, Plus, ChevronLeft, ChevronRight, Check,
-  X, AlertCircle, Phone, MessageCircle, Trash2, CheckCircle2, User, Scissors
+  Calendar as CalendarIcon, Plus, ChevronLeft, ChevronRight, Check,
+  X, MessageCircle, Trash2, CheckCircle2, User, Scissors
 } from "lucide-react";
 import { Button, Badge, Avatar } from "@/components/ui";
 
@@ -22,7 +22,7 @@ export function AgendaView({ onNewAppointment }: { onNewAppointment: () => void 
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
   const [pros, setPros] = useState<any[]>([]);
   const [rawAppts, setRawAppts] = useState<any[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [, setLoading] = useState<boolean>(true);
   const [selectedAppt, setSelectedAppt] = useState<any | null>(null);
   const [actionLoading, setActionLoading] = useState<boolean>(false);
 

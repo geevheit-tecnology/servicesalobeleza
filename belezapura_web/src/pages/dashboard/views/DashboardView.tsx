@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import { LayoutDashboard, Calendar, ListOrdered, Users, Scissors, UserCheck, Clock, DollarSign, BarChart3, Settings, Star, Globe, Menu, X, Bell, ChevronDown, TrendingUp, TrendingDown, Plus, Search, Filter, Eye, Edit3, Trash2, MoreHorizontal, MessageCircle, Percent, Building2, Zap, ArrowUpRight, ArrowDownRight, Check, ArrowLeft, ChevronRight, LogOut, Package, Download, AlertTriangle, XCircle } from "lucide-react";
+import { Calendar, Users, Scissors, UserCheck, DollarSign, BarChart3, Plus } from "lucide-react";
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
-import { Button, Badge, Avatar, Card, Stars } from "@/components/ui";
-import { NAV, revenueData, appointmentsData, servicesPie, PIE_COLORS, appointments, clients, professionals, reviewsList, AGENDA_HOURS, AGENDA_PROS, AGENDA_ITEMS, statusColors, statusLabel, StatCard } from "./shared";
+import { Button, Badge } from "@/components/ui";
+import { revenueData, appointmentsData, servicesPie, PIE_COLORS, StatCard } from "./shared";
 
 export function DashboardView({ onNewAppointment }: { onNewAppointment: () => void }) {
   const [stats, setStats] = useState<any>(null);

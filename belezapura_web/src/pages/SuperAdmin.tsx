@@ -2,13 +2,13 @@ import { api } from "@/lib/api";
 import { useState, useEffect } from "react";
 import { useNavigate, Navigate } from "react-router-dom";
 import {
-  LayoutDashboard, Store, Building2, CreditCard, Package, Users, HeadphonesIcon,
-  Settings, TrendingUp, ArrowUpRight, ArrowDownRight, Bell, ChevronDown, MoreHorizontal,
-  CheckCircle, AlertCircle, XCircle, Clock, Sparkles, Plus, Search, Filter, LogOut,
+  LayoutDashboard, Store, Building2, CreditCard, Package, Users,
+  Settings, TrendingUp, ArrowUpRight, ArrowDownRight, Bell, MoreHorizontal,
+  CheckCircle, AlertCircle, XCircle, Clock, Sparkles, Plus, Search, LogOut,
   X, Moon, Sun, Megaphone, Shield, Download, Menu
 } from "lucide-react";
 import {
-  AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from "recharts";
 import { Button, Badge, Avatar } from "@/components/ui";
 
@@ -21,30 +21,6 @@ const NAV = [
   { id: "usuarios", label: "Usuários & Permissões", icon: Users },
   { id: "auditoria", label: "Auditoria", icon: Shield },
   { id: "configuracoes", label: "Configurações", icon: Settings },
-];
-
-const mrrData: any[] = [];
-const growthData: any[] = [];
-const churnData: any[] = [];
-const saloes: any[] = [];
-const subscriptions: any[] = [];
-
-const plans = [
-  {
-    name: "Essencial", price: "R$ 59,90", period: "/mês", color: "#B8614A",
-    features: ["1 profissional", "Página exclusiva na Bio", "Agendamento online 24h", "Sinal antecipado via PIX", "Lembretes automáticos"],
-    users: 0, revenue: "R$ 0",
-  },
-  {
-    name: "Studio", price: "R$ 119,90", period: "/mês", color: "#111827",
-    features: ["Até 5 profissionais", "Rateio e comissões automáticas", "Painel financeiro completo", "Lembretes no WhatsApp", "🎁 14 dias de teste grátis"],
-    users: 0, revenue: "R$ 0",
-  },
-  {
-    name: "Elite", price: "R$ 319,09", period: "/mês", color: "#E5A991",
-    features: ["Profissionais ilimitados", "Automação total WhatsApp", "Mensagens de retorno para inativos", "Controle de estoque", "Suporte prioritário VIP"],
-    users: 0, revenue: "R$ 0",
-  },
 ];
 
 const tickets: any[] = [];

@@ -1,18 +1,9 @@
-import { useState, useEffect } from "react";
-
 import {
   LayoutDashboard, Calendar, ListOrdered, Users, Scissors, UserCheck, Clock,
-  DollarSign, BarChart3, Settings, Star, Globe, Menu, X, Bell, ChevronDown,
-  TrendingUp, TrendingDown, Plus, Search, Filter, Eye, Edit3, Trash2, MoreHorizontal,
-  MessageCircle, Percent, Building2, Zap, ArrowUpRight, ArrowDownRight, Check,
-  ArrowLeft, ChevronRight, LogOut, Package, Download, AlertTriangle, XCircle, Bot
+  DollarSign, BarChart3, Settings, Star, Globe,
+  MessageCircle, Percent, ArrowUpRight, ArrowDownRight,
+  Package
 } from "lucide-react";
-
-import {
-  AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell
-} from "recharts";
-
-import { Button, Badge, Avatar, Card, Stars } from "@/components/ui";
 
 const NAV = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -87,9 +78,5 @@ function StatCard({ label, value, sub, icon: Icon, trend, color = "primary" }: {
 }
 
 const allServices: any[] = [];
-
-const weekDaysShort = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
-
-const defaultSchedule = weekDaysShort.map((d, i) => ({ day: d, open: i < 6, start: "09:00", end: i === 5 ? "17:00" : "19:00" }));
 
 export { NAV, revenueData, appointmentsData, servicesPie, PIE_COLORS, appointments, clients, professionals, reviewsList, AGENDA_HOURS, AGENDA_PROS, AGENDA_ITEMS, statusColors, statusLabel, StatCard, allServices };

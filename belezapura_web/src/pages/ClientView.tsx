@@ -3,8 +3,8 @@ import { useParams } from "react-router-dom";
 import { 
   ArrowLeft, MapPin, Search, ChevronLeft, ChevronRight, Check, Copy, 
   Scissors, Sparkles, User, Calendar, Clock, ShieldCheck, CheckCircle2, 
-  Phone, AlertCircle, X, Share2, Star, CheckCircle, CreditCard, ChevronRight as ChevronRightIcon,
-  LogOut, ExternalLink, MessageCircle, Heart, Award, ArrowRight
+  AlertCircle, X, Share2, Star, CheckCircle,
+  LogOut, ExternalLink, MessageCircle, Award, ArrowRight
 } from "lucide-react";
 import { Button, Badge } from "@/components/ui";
 
@@ -44,8 +44,6 @@ export default function ClientView() {
   const [copiedPix, setCopiedPix] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
-  // Tab ativa na Home ("servicos" | "equipe" | "sobre")
-  const [homeTab, setHomeTab] = useState<"servicos" | "equipe" | "sobre">("servicos");
   const [serviceFilter, setServiceFilter] = useState("Todos");
   const [searchQuery, setSearchQuery] = useState("");
   const [lightboxImg, setLightboxImg] = useState<string | null>(null);
@@ -440,7 +438,6 @@ export default function ClientView() {
   const rawMainColor = salonData.mainColor || "#C86D7D";
   const mainColor = rawMainColor.toUpperCase() === "#B8614A" ? "#C86D7D" : rawMainColor;
   const dynamicBgStyle = { backgroundColor: mainColor };
-  const dynamicTextStyle = { color: mainColor };
 
   const currentMonthName = currentDate.toLocaleString('pt-BR', { month: 'long', year: 'numeric' });
 

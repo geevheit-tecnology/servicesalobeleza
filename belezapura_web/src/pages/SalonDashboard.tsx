@@ -1,16 +1,12 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, Navigate } from "react-router-dom";
 import {
-  LayoutDashboard, Calendar, ListOrdered, Users, Scissors, UserCheck, Clock,
-  DollarSign, BarChart3, Settings, Star, Globe, Menu, X, Bell, ChevronDown,
-  TrendingUp, TrendingDown, Plus, Search, Filter, Eye, Edit3, Trash2, MoreHorizontal,
-  MessageCircle, Percent, Building2, Zap, ArrowUpRight, ArrowDownRight, Check,
-  ArrowLeft, ChevronRight, LogOut, Lock, Crown, Bot
+  LayoutDashboard, Calendar, Users, Scissors, Clock,
+  Menu, X, Bell, ChevronDown,
+  Building2, Check,
+  LogOut, Lock, Crown, Bot
 } from "lucide-react";
-import {
-  AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell
-} from "recharts";
-import { Button, Badge, Avatar, Card, Stars } from "@/components/ui";
+import { Button, Badge, Avatar } from "@/components/ui";
 
 import { NAV, DashboardView, AgendaView, AppointmentsView, ClientsView, FinanceiroView, ComissoesView, AvaliacoesView, PaginaSalaoView, ServicosView, ProfissionaisView, HorariosView, RelatoriosView, ConfiguracoesView, NovoAgendamentoModal, EstoqueView, ChatbotWhatsAppView } from './dashboard/views';
 
@@ -22,8 +18,8 @@ export default function SalonDashboard() {
   const [unit, setUnit] = useState("Meu salão");
   const [showModal, setShowModal] = useState(false);
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
-  const [role, setRole] = useState<string>(localStorage.getItem('role') || 'owner');
-  const [userName, setUserName] = useState<string>(localStorage.getItem('userName') || 'Responsável');
+  const [role] = useState<string>(localStorage.getItem('role') || 'owner');
+  const [userName] = useState<string>(localStorage.getItem('userName') || 'Responsável');
 
 
   const allowedNav = useMemo(() => {

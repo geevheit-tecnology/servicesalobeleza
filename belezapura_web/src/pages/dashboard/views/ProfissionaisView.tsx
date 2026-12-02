@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import {
-  Users, Scissors, UserCheck, Plus, X, Edit3, Trash2, XCircle, Camera
+  UserCheck, Plus, X, Edit3, Trash2, XCircle, Camera
 } from "lucide-react";
 import { Button, Badge, Avatar } from "@/components/ui";
 

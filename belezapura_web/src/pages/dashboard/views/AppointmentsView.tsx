@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import {
   Plus, Search, Filter, MoreHorizontal, Check, CheckCircle2, X, Trash2, Calendar,
-  MessageCircle, Clock, AlertCircle, Send, Sparkles, CheckCheck, ShieldCheck
+  MessageCircle, Clock, AlertCircle, Sparkles, CheckCheck
 } from "lucide-react";
 import { Button, Badge, Avatar } from "@/components/ui";
 
@@ -18,7 +18,7 @@ export function AppointmentsView({ onNewAppointment }: { onNewAppointment: () =>
   const [statusFilter, setStatusFilter] = useState("todos");
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [openAlertMenuId, setOpenAlertMenuId] = useState<string | null>(null);
-  const [actionLoading, setActionLoading] = useState(false);
+  const [, setActionLoading] = useState(false);
 
   const token = localStorage.getItem("token");
 

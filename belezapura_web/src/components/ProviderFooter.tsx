@@ -42,12 +42,6 @@ export function ProviderFooter() {
         </div>
 
         <div className="border-t border-border/70 pt-4 text-center md:text-left flex flex-col md:flex-row items-center justify-between gap-2 leading-relaxed">
-          <div>
-            <strong className="text-foreground">Fornecedor:</strong> [RAZÃO SOCIAL] •{" "}
-            <strong className="text-foreground">CNPJ:</strong> [CNPJ] •{" "}
-            <strong className="text-foreground">E-mail:</strong> [E-MAIL] •{" "}
-            <strong className="text-foreground">Endereço:</strong> [ENDEREÇO COMPLETO]
-          </div>
           <div>© 2026 BelezaPura. Todos os direitos reservados.</div>
         </div>
       </div>

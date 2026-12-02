@@ -9,7 +9,6 @@ import {
   Check, 
   Sparkles, 
   MessageSquare, 
-  Building2, 
   Clock, 
   Layers
 } from "lucide-react";

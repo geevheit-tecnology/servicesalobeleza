@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { 
-  MessageCircle, 
   CheckCircle2, 
   Smartphone, 
   Send, 

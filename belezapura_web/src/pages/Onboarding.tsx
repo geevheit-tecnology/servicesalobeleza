@@ -6,7 +6,7 @@ import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import {
   Store, Image, Scissors, UserCheck, Clock, CreditCard, Globe,
-  Check, ArrowRight, ArrowLeft, Sparkles, Upload, Plus, X, ChevronRight, Lock
+  Check, ArrowRight, ArrowLeft, Sparkles, Upload, Plus, X, Lock
 } from "lucide-react";
 import { Button, Badge, Avatar } from "@/components/ui";
 import { optimizeImage, PRESETS } from "@/utils/imageOptimizer";
@@ -95,7 +95,6 @@ export const ONBOARDING_PLANS = [
   }
 ];
 
-const weekDays = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"];
 const defaultSchedule = [
   { day: "Segunda", open: true, start: "09:00", end: "19:00" },
   { day: "Terça", open: true, start: "09:00", end: "19:00" },
@@ -160,7 +159,7 @@ const handleImageUpload = async (
   }
 };
 
-export default function Onboarding({ onFinish }: { onFinish: () => void }) {
+export default function Onboarding({ onFinish: _onFinish }: { onFinish: () => void }) {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   

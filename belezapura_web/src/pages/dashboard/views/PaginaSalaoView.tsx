@@ -1,15 +1,15 @@
 import { useState, useEffect } from "react";
 import { 
-  Globe, Eye, Copy, Share2, Upload, Plus, X, Sparkles, Check, 
-  MapPin, Scissors, Image as ImageIcon, CheckCircle2, Loader2, Camera,
-  Clock, ShieldCheck, Award, MessageCircle, Star, ExternalLink, ArrowRight
+  Eye, Copy, Share2, Upload, Plus, X, Sparkles, Check, 
+  MapPin, CheckCircle2, Loader2, Camera,
+  Clock, ShieldCheck, Award, MessageCircle
 } from "lucide-react";
-import { Button, Badge } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { optimizeImage, PRESETS } from "@/utils/imageOptimizer";
 
 export function PaginaSalaoView() {
   const [tab, setTab] = useState<"desktop" | "mobile">("desktop");
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [salonData, setSalonData] = useState<any>(null);
 

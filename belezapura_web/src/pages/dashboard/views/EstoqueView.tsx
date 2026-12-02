@@ -1,7 +1,7 @@
 import { CurrencyInput } from "@/components/FormattedInputs";
 import { useState, useEffect } from "react";
 import {
-  Package, Plus, AlertTriangle, MoreHorizontal, Download, Trash2, ArrowUpRight, ArrowDownRight, Edit3, X, Check
+  Package, Plus, AlertTriangle, MoreHorizontal, Trash2, ArrowUpRight, ArrowDownRight, Edit3, X, Check
 } from "lucide-react";
 import { Button, Badge } from "@/components/ui";
 import { api } from "@/lib/api";

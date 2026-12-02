@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Scissors, Sparkles, Loader2, ArrowRight } from "lucide-react";
+import { Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui";
 
 export function LoginScreen({ onLogin }: { onLogin: (token: string, role: string, name: string) => void }) {

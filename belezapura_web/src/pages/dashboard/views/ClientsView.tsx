@@ -1,8 +1,6 @@
 import { useState, useEffect } from "react";
-import { LayoutDashboard, Calendar, ListOrdered, Users, Scissors, UserCheck, Clock, DollarSign, BarChart3, Settings, Star, Globe, Menu, X, Bell, ChevronDown, TrendingUp, TrendingDown, Plus, Search, Filter, Eye, Edit3, Trash2, MoreHorizontal, MessageCircle, Percent, Building2, Zap, ArrowUpRight, ArrowDownRight, Check, ArrowLeft, ChevronRight, LogOut, Package, Download, AlertTriangle, XCircle } from "lucide-react";
-import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
-import { Button, Badge, Avatar, Card, Stars } from "@/components/ui";
-import { NAV, revenueData, appointmentsData, servicesPie, PIE_COLORS, appointments, clients, professionals, reviewsList, AGENDA_HOURS, AGENDA_PROS, AGENDA_ITEMS, statusColors, statusLabel, StatCard } from "./shared";
+import { Users, Star, X, Plus, Search, Edit3, Trash2, MessageCircle, ChevronRight, XCircle } from "lucide-react";
+import { Button, Badge, Avatar } from "@/components/ui";
 
 export function ClientsView() {
   const [data, setData] = useState<any[]>([]);

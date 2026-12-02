@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { 
   ArrowLeft, 
@@ -17,7 +16,6 @@ import { ProviderFooter } from "@/components/ProviderFooter";
 
 export default function Terms() {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<string>("todos");
 
   const sections = [
     {

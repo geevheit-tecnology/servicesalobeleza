@@ -2,21 +2,13 @@ import { PlanCatalog } from "@/components/PlanCatalog";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { 
-  Sparkles, Calendar, CreditCard, BarChart3, Users, Store, Check, ArrowRight, 
-  Menu, X, ChevronRight, ShieldCheck, Smartphone, Zap, Clock, TrendingUp, 
-  HelpCircle, MessageSquare, DollarSign, UploadCloud, Scissors, Award, 
-  CheckCircle2, ChevronDown, Copy, Play, CheckCheck, Heart, UserCheck, Crown, Lock
+  Sparkles, Calendar, Users, Check, ArrowRight, 
+  Menu, X, ShieldCheck, Smartphone, TrendingUp, 
+  HelpCircle, MessageSquare, DollarSign, 
+  CheckCircle2, ChevronDown, Copy, Play, CheckCheck
 } from "lucide-react";
 import { Button, Badge } from "@/components/ui";
 import { formatCurrency } from "@/utils/formatters";
-
-// Exemplos fictícios de uso, identificados como demonstração na interface
-const DEMO_NOTIFICATIONS = [
-  { name: "Mariana S.", action: "agendou Alongamento em Gel com Rafaela", time: "Exemplo fictício", value: "Sinal de R$ 36 no Pix" },
-  { name: "Camila R.", action: "garantiu horário de Drenagem", time: "Exemplo fictício", value: "Sinal de R$ 30 no Pix" },
-  { name: "Juliana M.", action: "marcou Bronzeamento com Fita", time: "Exemplo fictício", value: "Sinal de R$ 24 no Pix" },
-  { name: "Studio Bella", action: "liberou 4 horários no Instagram", time: "Exemplo fictício", value: "Link da bio ativo" }
-];
 
 // Cenários da Demonstração Interativa do BelezaPura
 interface BookingScenario {
@@ -1006,9 +998,6 @@ export default function Marketing() {
               >
                 geevheith-site.vercel.app
               </a>
-            </p>
-            <p className="text-xs text-[#6E6266] mt-2">
-              Fornecedor: <strong className="text-[#1F1A1C]">[RAZÃO SOCIAL]</strong> • CNPJ: <strong className="text-[#1F1A1C]">[CNPJ]</strong> • E-mail: <strong className="text-[#1F1A1C]">[E-MAIL]</strong>
             </p>
             <p className="text-xs text-[#8C7A7F] mt-1">
               © 2026 BelezaPura. Todos os direitos reservados.
