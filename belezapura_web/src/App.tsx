@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { CookieBanner } from "@/components/CookieBanner";
 
@@ -18,6 +18,7 @@ const RefundPolicy = lazy(() => import("@/pages/RefundPolicy"));
 const ResetPassword = lazy(() => import("@/pages/ResetPassword"));
 const AccountPrivacy = lazy(() => import("@/pages/AccountPrivacy"));
 const Contact = lazy(() => import("@/pages/Contact"));
+const NotFound = lazy(() => import("@/pages/NotFound"));
 
 function PageLoader() {
   return (
@@ -65,7 +66,7 @@ export default function App() {
           <Route path="/agendar/:slug" element={<ClientView />} />
           <Route path="/s/:slug" element={<ClientView />} />
           <Route path="/app" element={<ClientView />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
       <CookieBanner />
