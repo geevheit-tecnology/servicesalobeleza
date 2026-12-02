@@ -42,7 +42,7 @@ export default function RefundPolicy() {
             Política de Cancelamento e Reembolso
           </h1>
           <p className="text-muted-foreground text-base md:text-lg max-w-3xl leading-relaxed">
-            Transparência total para assinaturas contratadas na plataforma <strong>BelezaPura</strong>, operada por <strong>[RAZÃO SOCIAL]</strong> (CNPJ <strong>[CNPJ]</strong>), em estrita observância ao Código de Defesa do Consumidor (Lei nº 8.078/1990).
+            Transparência total para assinaturas contratadas na plataforma <strong>BelezaPura</strong>, operada por <strong>Geevheith Software Solutions</strong> (São Paulo - SP), em estrita observância ao Código de Defesa do Consumidor (Lei nº 8.078/1990).
           </p>
         </div>
 
@@ -54,7 +54,7 @@ export default function RefundPolicy() {
             Nos termos do <strong>art. 49 do Código de Defesa do Consumidor</strong>, o estabelecimento contratante pode desistir da primeira contratação paga em até <strong>7 (sete) dias corridos</strong> contados da confirmação do pagamento, com restituição integral do valor pago.
           </p>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            A solicitação pode ser feita diretamente no painel em <strong>Configurações &gt; Assinatura &amp; Reembolso</strong> (com geração imediata de protocolo) ou pelo e-mail <strong>[E-MAIL]</strong>.
+            A solicitação pode ser feita diretamente no painel em <strong>Configurações &gt; Assinatura &amp; Reembolso</strong> (com geração imediata de protocolo) ou pelo e-mail <strong>geevheittecnology@gmail.com</strong>.
           </p>
         </section>
 
@@ -94,7 +94,7 @@ export default function RefundPolicy() {
           <div className="flex items-center gap-3">
             <Mail className="w-5 h-5 text-primary shrink-0" />
             <p className="text-sm text-muted-foreground">
-              Precisa de suporte financeiro? Escreva para <strong>[E-MAIL]</strong> ou acesse seu painel.
+              Precisa de suporte financeiro? Escreva para <strong>geevheittecnology@gmail.com</strong> ou acesse seu painel.
             </p>
           </div>
           <div className="flex gap-2 shrink-0">

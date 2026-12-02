@@ -46,7 +46,7 @@ export default function Cookies() {
             Política de Cookies e Armazenamento Local
           </h1>
           <p className="text-muted-foreground text-base md:text-lg max-w-3xl leading-relaxed">
-            Esta política explica o que são cookies e tecnologias equivalentes (<code className="text-xs bg-muted px-1.5 py-0.5 rounded">localStorage</code>), quais categorias utilizamos no <strong>BelezaPura</strong> (operado por <strong>[RAZÃO SOCIAL]</strong>, CNPJ <strong>[CNPJ]</strong>) e como você pode gerenciar seu consentimento a qualquer momento.
+            Esta política explica o que são cookies e tecnologias equivalentes (<code className="text-xs bg-muted px-1.5 py-0.5 rounded">localStorage</code>), quais categorias utilizamos no <strong>BelezaPura</strong> (operado por <strong>Geevheith Software Solutions</strong>, São Paulo - SP) e como você pode gerenciar seu consentimento a qualquer momento.
           </p>
         </div>
 
