@@ -24,7 +24,7 @@ func Migrate() error {
 			return err
 		}
 		if count == 0 {
-			if err := tx.AutoMigrate(&User{}, &Salon{}, &Client{}, &Professional{}, &Service{}, &Appointment{}, &Subscription{}, &Plan{}, &SystemSettings{}, &AdminAuditLog{}, &Product{}, &Payment{}, &PasswordResetToken{}, &ConsentRecord{}, &RefundRequest{}, &BillingWebhookEvent{}); err != nil {
+			if err := tx.AutoMigrate(&User{}, &Salon{}, &Client{}, &Professional{}, &Service{}, &Appointment{}, &Subscription{}, &Plan{}, &SystemSettings{}, &AdminAuditLog{}, &Product{}, &Payment{}, &PasswordResetToken{}, &ConsentRecord{}, &RefundRequest{}, &BillingWebhookEvent{}, &ShopLookItem{}, &ReturnRadarConfig{}, &ReturnRadarDispatch{}, &WaitlistEntry{}, &FlashFillOffer{}); err != nil {
 				return err
 			}
 			if err := tx.Exec("INSERT INTO schema_migrations(version) VALUES ('001_baseline')").Error; err != nil {

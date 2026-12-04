@@ -80,6 +80,9 @@ func New() *gin.Engine {
 		api.GET("/public/salons/:slug", middleware.RateLimiter(120, time.Minute), handler.GetSalonBySlug)
 		api.POST("/public/appointments", middleware.RateLimiter(30, time.Minute), handler.CreatePublicAppointment)
 		api.GET("/public/availability", middleware.RateLimiter(120, time.Minute), handler.GetAvailability)
+		api.POST("/public/waitlist", middleware.RateLimiter(30, time.Minute), handler.PublicJoinWaitlist)
+		api.GET("/public/flash-fill/:token", middleware.RateLimiter(60, time.Minute), handler.GetPublicFlashFillOffer)
+		api.POST("/public/flash-fill/:token/claim", middleware.RateLimiter(20, time.Minute), handler.ClaimPublicFlashFillOffer)
 		api.GET("/public/plans", middleware.RateLimiter(120, time.Minute), handler.GetPlans)
 		api.POST("/public/consent", middleware.RateLimiter(60, time.Minute), handler.RecordConsent)
 		api.POST("/public/whatsapp-webhook", middleware.RateLimiter(60, time.Minute), handler.WhatsAppWebhookHandler)
@@ -140,6 +143,28 @@ func New() *gin.Engine {
 			salon.POST("/salon/products", handler.CreateProduct)
 			salon.PUT("/salon/products/:id", handler.UpdateProduct)
 			salon.DELETE("/salon/products/:id", handler.DeleteProduct)
+
+			// Shop the Look (liberado apenas quando shop_look_enabled = true)
+			salon.GET("/salon/shop-look", handler.ListShopLookItems)
+			salon.POST("/salon/shop-look", handler.CreateShopLookItem)
+			salon.PUT("/salon/shop-look/:id", handler.UpdateShopLookItem)
+			salon.DELETE("/salon/shop-look/:id", handler.DeleteShopLookItem)
+
+			// Radar de Retorno (liberado apenas quando return_radar_enabled = true)
+			salon.GET("/salon/return-radar", handler.GetReturnRadar)
+			salon.PUT("/salon/return-radar/config", handler.UpdateReturnRadarConfig)
+			salon.POST("/salon/return-radar/dispatch", handler.SendReturnRadarDispatch)
+
+			// Preenchimento Relâmpago (liberado apenas quando flash_fill_enabled = true)
+			salon.GET("/salon/flash-fill", handler.GetFlashFill)
+			salon.POST("/salon/flash-fill/waitlist", handler.AddWaitlistEntry)
+			salon.DELETE("/salon/flash-fill/waitlist/:id", handler.DeleteWaitlistEntry)
+			salon.POST("/salon/flash-fill/offers", handler.CreateFlashFillOffer)
+			salon.DELETE("/salon/flash-fill/offers/:id", handler.CancelFlashFillOffer)
+
+			// Modo Instagram com IA (liberado apenas quando instagram_ai_enabled = true)
+			salon.POST("/salon/instagram-ai/generate", handler.GenerateInstagramLanding)
+			salon.POST("/salon/instagram-ai/apply", handler.ApplyInstagramLanding)
 
 			// Super Admin
 			sa := auth.Group("/superadmin")

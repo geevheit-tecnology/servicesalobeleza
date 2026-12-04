@@ -4,9 +4,10 @@ import {
   ArrowLeft, MapPin, Search, ChevronLeft, ChevronRight, Check, Copy, 
   Scissors, Sparkles, User, Calendar, Clock, ShieldCheck, CheckCircle2, 
   AlertCircle, X, Share2, Star, CheckCircle,
-  LogOut, ExternalLink, MessageCircle, Award, ArrowRight
+  LogOut, ExternalLink, MessageCircle, Award, ArrowRight, Zap
 } from "lucide-react";
 import { Button, Badge } from "@/components/ui";
+import { formatCurrency, formatDurationDisplay } from "@/utils/formatters";
 
 type BookingStep = "home" | "booking" | "data" | "pix" | "confirm" | "exit";
 
@@ -15,6 +16,23 @@ export default function ClientView() {
 
   const [salonData, setSalonData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [flashOffer, setFlashOffer] = useState<any>(null);
+  const [flashClaimName, setFlashClaimName] = useState("");
+  const [flashClaimPhone, setFlashClaimPhone] = useState("");
+  const [flashClaimMsg, setFlashClaimMsg] = useState("");
+  const [waitlistName, setWaitlistName] = useState("");
+  const [waitlistPhone, setWaitlistPhone] = useState("");
+  const [waitlistPeriod, setWaitlistPeriod] = useState("qualquer");
+  const [waitlistJoined, setWaitlistJoined] = useState(false);
+
+  useEffect(() => {
+    const flashToken = new URLSearchParams(window.location.search).get("flash");
+    if (!flashToken) return;
+    fetch(`${import.meta.env.VITE_API_URL || "http://localhost:3050"}/api/public/flash-fill/${encodeURIComponent(flashToken)}`)
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d?.offer) setFlashOffer(d); })
+      .catch(() => {});
+  }, []);
 
   // Navegação de passos do agendamento
   const [step, setStep] = useState<BookingStep>("home");
@@ -104,7 +122,7 @@ export default function ClientView() {
   // SEO Local Google Maps & Rich Snippets (Schema.org / BeautySalon)
   useEffect(() => {
     if (!salonData) return;
-    document.title = `${salonData.name} · Agendamento Online | BelezaPura`;
+    document.title = `${salonData.name} · Agendamento Online | GeevheitBeauty`;
     const addr = salonData.address || {};
     const fullAddr = [addr.street, addr.number, addr.district, addr.city, addr.state].filter(Boolean).join(", ");
     const scriptId = "schema-belezapura-salon";
@@ -1111,6 +1129,248 @@ export default function ClientView() {
         )}
 
         {/* ======================================================== */}
+        {/* SHOP THE LOOK (somente quando habilitado para o salão)   */}
+        {/* ======================================================== */}
+        {salonData.shopLookEnabled && Array.isArray(salonData.shopLookItems) && salonData.shopLookItems.length > 0 && (
+          <section id="shop-the-look" className="py-12 sm:py-16 max-w-6xl mx-auto px-4 sm:px-6 w-full">
+            <div className="text-center max-w-xl mx-auto mb-10">
+              <Badge variant="outline" className="text-xs font-semibold text-primary border-primary/30 mb-2">
+                Inspire-se & Agende
+              </Badge>
+              <h2 className="font-serif text-2xl sm:text-4xl font-bold text-foreground tracking-tight">
+                Shop the Look
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+                Escolha o resultado que você deseja e agende o procedimento diretamente pela foto
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {salonData.shopLookItems.map((look: any) => {
+                const linkedService = services.find((s: any) => s.id === look.serviceId);
+                const linkedPro = professionals.find((p: any) => p.id === look.professionalId);
+                return (
+                  <div
+                    key={look.id}
+                    className="rounded-3xl overflow-hidden bg-card border border-border shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
+                  >
+                    <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+                      <img
+                        src={look.imageUrl}
+                        alt={look.title}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                      {linkedService && (
+                        <div className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-black/75 backdrop-blur-md text-white text-xs font-semibold">
+                          R$ {Number(linkedService.price || 0).toFixed(2)}
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                      <div>
+                        <h3 className="font-serif text-lg font-bold text-foreground">{look.title}</h3>
+                        {look.description && (
+                          <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{look.description}</p>
+                        )}
+                        {linkedService && (
+                          <p className="text-xs font-medium text-primary mt-2">
+                            Procedimento: {linkedService.name}
+                            {linkedPro ? ` • com ${linkedPro.name}` : ""}
+                          </p>
+                        )}
+                      </div>
+                      <Button
+                        type="button"
+                        className="w-full"
+                        disabled={!linkedService}
+                        onClick={() => {
+                          if (!linkedService) return;
+                          setSelectedService(linkedService);
+                          if (linkedPro) setSelectedPro(linkedPro);
+                          setSelectedTime(null);
+                          setShowSummaryModal(false);
+                          setStep("booking");
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                      >
+                        <Sparkles className="w-4 h-4 mr-1.5" /> Agendar este look
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* ======================================================== */}
+        {/* 5.5 SHOP THE LOOK — VITRINE AGENDÁVEL (quando habilitado) */}
+        {/* ======================================================== */}
+        {salonData?.shopLookEnabled && Array.isArray(salonData.shopLookItems) && salonData.shopLookItems.length > 0 && (
+          <section id="shop-the-look" className="py-12 sm:py-16 max-w-6xl mx-auto px-4 sm:px-6 w-full">
+            <div className="text-center max-w-xl mx-auto mb-10">
+              <Badge variant="outline" className="text-xs font-semibold text-primary border-primary/30 mb-2">
+                Shop the Look
+              </Badge>
+              <h2 className="font-serif text-2xl sm:text-4xl font-bold text-foreground tracking-tight">
+                Inspire-se e agende o resultado
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+                Toque no look desejado para agendar diretamente o procedimento
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {salonData.shopLookItems.map((look: any) => {
+                const linkedService = services.find((s: any) => s.id === look.serviceId);
+                const linkedPro = look.professionalId
+                  ? professionals.find((p: any) => p.id === look.professionalId)
+                  : null;
+                if (!linkedService) return null;
+                return (
+                  <div
+                    key={look.id}
+                    className="rounded-3xl overflow-hidden bg-card border border-border/70 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col group"
+                  >
+                    <div className="aspect-[4/3] relative overflow-hidden bg-zinc-900">
+                      <img
+                        src={look.imageUrl}
+                        alt={look.title}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                      <div className="absolute top-3 right-3 px-3 py-1 rounded-full bg-black/70 text-white text-xs font-bold backdrop-blur-sm">
+                        {formatCurrency(linkedService.price)}
+                      </div>
+                    </div>
+                    <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+                      <div>
+                        <h3 className="font-serif text-lg font-bold text-foreground">{look.title}</h3>
+                        {look.description && (
+                          <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{look.description}</p>
+                        )}
+                        <div className="text-xs text-primary font-semibold mt-2">
+                          {linkedService.name} · {formatDurationDisplay(linkedService.duration)}
+                        </div>
+                      </div>
+                      <Button
+                        size="sm"
+                        className="w-full rounded-xl font-semibold"
+                        style={{ backgroundColor: mainColor }}
+                        onClick={() => {
+                          setSelectedService(linkedService);
+                          if (linkedPro) setSelectedPro(linkedPro);
+                          setSelectedTime(null);
+                          setShowSummaryModal(false);
+                          setStep("booking");
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                      >
+                        <Sparkles className="w-4 h-4 mr-1.5" /> Agendar este look
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* ======================================================== */}
+        {/* 5.6 PREENCHIMENTO RELÂMPAGO & LISTA DE ESPERA            */}
+        {/* ======================================================== */}
+        {flashOffer?.offer && (
+          <section className="py-8 max-w-3xl mx-auto px-4 sm:px-6 w-full">
+            <div className="rounded-3xl border-2 border-amber-400/70 bg-amber-50/90 text-stone-900 p-6 shadow-xl space-y-4">
+              <div className="flex items-center gap-2 text-amber-800 font-bold text-sm">
+                <Zap className="w-5 h-5 text-amber-600" /> Vaga Relâmpago Disponível Agora!
+              </div>
+              <div className="text-sm">
+                <strong>{flashOffer.service?.name}</strong> com <strong>{flashOffer.professional?.name}</strong> em{" "}
+                <strong>{new Date(flashOffer.offer.slotDate).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</strong>
+                {" "}— <strong>{formatCurrency(flashOffer.finalPrice)}</strong>
+                {flashOffer.offer.discountPercent > 0 && (
+                  <span className="ml-2 text-xs font-bold text-emerald-700">({flashOffer.offer.discountPercent}% OFF)</span>
+                )}
+              </div>
+              {flashClaimMsg ? (
+                <div className="p-3 rounded-xl bg-emerald-100 text-emerald-800 text-sm font-semibold">{flashClaimMsg}</div>
+              ) : (
+                <form
+                  className="grid sm:grid-cols-3 gap-2.5"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const res = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:3050"}/api/public/flash-fill/${flashOffer.offer.token}/claim`, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ clientName: flashClaimName, clientPhone: flashClaimPhone }),
+                    });
+                    const d = await res.json().catch(() => ({}));
+                    if (res.ok) setFlashClaimMsg(d.message || "Vaga relâmpago garantida!");
+                    else alert(d.error || "Não foi possível reservar esta vaga.");
+                  }}
+                >
+                  <input value={flashClaimName} onChange={e => setFlashClaimName(e.target.value)} placeholder="Seu nome" required className="h-10 rounded-xl border border-amber-300 bg-white px-3 text-sm" />
+                  <input value={flashClaimPhone} onChange={e => setFlashClaimPhone(e.target.value)} placeholder="Seu WhatsApp" required className="h-10 rounded-xl border border-amber-300 bg-white px-3 text-sm" />
+                  <Button type="submit" className="bg-amber-600 hover:bg-amber-700 text-white">Garantir Vaga</Button>
+                </form>
+              )}
+            </div>
+          </section>
+        )}
+
+        {salonData?.flashFillEnabled && (
+          <section className="py-8 max-w-4xl mx-auto px-4 sm:px-6 w-full">
+            <div className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-serif text-xl font-bold text-foreground flex items-center gap-2">
+                    <Zap className="w-5 h-5 text-amber-500" /> Não encontrou o horário ideal?
+                  </h3>
+                  <p className="text-xs text-muted-foreground">Entre na lista de espera para ser avisada quando surgir uma vaga relâmpago.</p>
+                </div>
+              </div>
+              {waitlistJoined ? (
+                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm">
+                  Você entrou na lista de espera! Avisaremos no seu WhatsApp assim que abrir uma vaga.
+                </div>
+              ) : (
+                <form
+                  className="grid sm:grid-cols-4 gap-2.5"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const res = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:3050"}/api/public/waitlist`, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        salonId: salonData.id,
+                        clientName: waitlistName,
+                        clientPhone: waitlistPhone,
+                        preferredPeriod: waitlistPeriod,
+                      }),
+                    });
+                    if (res.ok) setWaitlistJoined(true);
+                    else {
+                      const d = await res.json().catch(() => ({}));
+                      alert(d.error || "Não foi possível entrar na lista.");
+                    }
+                  }}
+                >
+                  <input value={waitlistName} onChange={e => setWaitlistName(e.target.value)} placeholder="Seu nome" required className="h-10 rounded-xl border border-border bg-background px-3 text-xs" />
+                  <input value={waitlistPhone} onChange={e => setWaitlistPhone(e.target.value)} placeholder="WhatsApp" required className="h-10 rounded-xl border border-border bg-background px-3 text-xs" />
+                  <select value={waitlistPeriod} onChange={e => setWaitlistPeriod(e.target.value)} className="h-10 rounded-xl border border-border bg-background px-3 text-xs">
+                    <option value="qualquer">Qualquer período</option>
+                    <option value="manha">Manhã</option>
+                    <option value="tarde">Tarde</option>
+                    <option value="noite">Noite</option>
+                  </select>
+                  <Button type="submit" size="sm" style={{ backgroundColor: mainColor }}>Entrar na Lista</Button>
+                </form>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* ======================================================== */}
         {/* 6. GALERIA DE FOTOS E TRABALHOS (#fotos)                 */}
         {/* ======================================================== */}
         {gallery.length > 0 && (
@@ -1326,7 +1586,7 @@ export default function ClientView() {
             </div>
 
             <div className="flex items-center gap-4">
-              <span>Powered by <strong>BelezaPura</strong></span>
+              <span>Powered by <strong>GeevheitBeauty</strong></span>
               <button
                 onClick={handleExitClientPage}
                 className="flex items-center gap-1 text-red-600 dark:text-red-400 hover:underline font-semibold cursor-pointer"

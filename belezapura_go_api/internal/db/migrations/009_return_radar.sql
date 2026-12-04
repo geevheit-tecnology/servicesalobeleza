@@ -1,0 +1,24 @@
+-- Incremental additive migration for Return Radar (Radar de Retorno).
+-- Safe and idempotent for existing databases.
+
+CREATE TABLE IF NOT EXISTS return_radar_configs (
+  id uuid PRIMARY KEY,
+  salon_id uuid NOT NULL UNIQUE,
+  default_days integer NOT NULL DEFAULT 30,
+  message_template text NOT NULL DEFAULT '',
+  auto_send boolean NOT NULL DEFAULT false,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS return_radar_dispatches (
+  id uuid PRIMARY KEY,
+  salon_id uuid NOT NULL,
+  client_id uuid NOT NULL,
+  service_id uuid,
+  channel text NOT NULL DEFAULT 'whatsapp',
+  status text NOT NULL DEFAULT 'sent',
+  message text NOT NULL DEFAULT '',
+  sent_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_return_radar_dispatches_salon_id ON return_radar_dispatches(salon_id);
+CREATE INDEX IF NOT EXISTS idx_return_radar_dispatches_client_id ON return_radar_dispatches(client_id);

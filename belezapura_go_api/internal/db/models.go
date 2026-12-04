@@ -66,6 +66,11 @@ type Salon struct {
 	// WhatsApp sob demanda: só dispara quando o Super Admin ativa para o salão.
 	WhatsAppEnabled      bool `gorm:"column:whatsapp_enabled;not null;default:false" json:"whatsappEnabled"`
 	WhatsAppMonthlyLimit int  `gorm:"column:whatsapp_monthly_limit;not null;default:0" json:"whatsappMonthlyLimit"` // 0 = usa o padrão do plano
+	// Módulos verticais sob demanda / plano superior (desligados por padrão; liberados apenas pelo Super Admin)
+	ShopLookEnabled    bool `gorm:"column:shop_look_enabled;not null;default:false" json:"shopLookEnabled"`
+	ReturnRadarEnabled bool `gorm:"column:return_radar_enabled;not null;default:false" json:"returnRadarEnabled"`
+	FlashFillEnabled   bool `gorm:"column:flash_fill_enabled;not null;default:false" json:"flashFillEnabled"`
+	InstagramAIEnabled bool `gorm:"column:instagram_ai_enabled;not null;default:false" json:"instagramAiEnabled"`
 	ID            string         `gorm:"primaryKey;type:uuid" json:"id"`
 	Slug          string         `gorm:"uniqueIndex;not null" json:"slug"`
 	Name          string         `gorm:"not null" json:"name"`
@@ -394,6 +399,106 @@ type Product struct {
 func (p *Product) BeforeCreate(tx *gorm.DB) error {
 	if p.ID == "" {
 		p.ID = newUUID()
+	}
+	return nil
+}
+
+type ShopLookItem struct {
+	ID             string    `gorm:"primaryKey;type:uuid" json:"id"`
+	SalonID        string    `gorm:"not null;index" json:"salonId"`
+	Title          string    `gorm:"not null" json:"title"`
+	Description    string    `gorm:"type:text;not null;default:''" json:"description"`
+	ImageURL       string    `gorm:"type:text;not null" json:"imageUrl"`
+	ServiceID      string    `gorm:"not null;index" json:"serviceId"`
+	ProfessionalID *string   `gorm:"index" json:"professionalId,omitempty"`
+	DisplayOrder   int       `gorm:"not null;default:0" json:"displayOrder"`
+	Active         bool      `gorm:"not null;default:true" json:"active"`
+	CreatedAt      time.Time `json:"createdAt"`
+	UpdatedAt      time.Time `json:"updatedAt"`
+}
+
+func (s *ShopLookItem) BeforeCreate(tx *gorm.DB) error {
+	if s.ID == "" {
+		s.ID = newUUID()
+	}
+	return nil
+}
+
+type ReturnRadarConfig struct {
+	ID              string    `gorm:"primaryKey;type:uuid" json:"id"`
+	SalonID         string    `gorm:"uniqueIndex;not null" json:"salonId"`
+	DefaultDays     int       `gorm:"not null;default:30" json:"defaultDays"`
+	MessageTemplate string    `gorm:"type:text;not null;default:''" json:"messageTemplate"`
+	AutoSend        bool      `gorm:"not null;default:false" json:"autoSend"`
+	UpdatedAt       time.Time `json:"updatedAt"`
+}
+
+func (r *ReturnRadarConfig) BeforeCreate(tx *gorm.DB) error {
+	if r.ID == "" {
+		r.ID = newUUID()
+	}
+	return nil
+}
+
+type ReturnRadarDispatch struct {
+	ID        string    `gorm:"primaryKey;type:uuid" json:"id"`
+	SalonID   string    `gorm:"not null;index" json:"salonId"`
+	ClientID  string    `gorm:"not null;index" json:"clientId"`
+	ServiceID *string   `gorm:"index" json:"serviceId,omitempty"`
+	Channel   string    `gorm:"not null;default:whatsapp" json:"channel"`
+	Status    string    `gorm:"not null;default:sent" json:"status"`
+	Message   string    `gorm:"type:text;not null;default:''" json:"message"`
+	SentAt    time.Time `gorm:"index" json:"sentAt"`
+}
+
+func (d *ReturnRadarDispatch) BeforeCreate(tx *gorm.DB) error {
+	if d.ID == "" {
+		d.ID = newUUID()
+	}
+	return nil
+}
+
+type WaitlistEntry struct {
+	ID              string    `gorm:"primaryKey;type:uuid" json:"id"`
+	SalonID         string    `gorm:"not null;index" json:"salonId"`
+	ServiceID       *string   `gorm:"index" json:"serviceId,omitempty"`
+	ProfessionalID  *string   `gorm:"index" json:"professionalId,omitempty"`
+	ClientName      string    `gorm:"not null" json:"clientName"`
+	ClientPhone     string    `gorm:"not null" json:"clientPhone"`
+	PreferredDate   string    `gorm:"not null;default:''" json:"preferredDate"`
+	PreferredPeriod string    `gorm:"not null;default:qualquer" json:"preferredPeriod"`
+	Status          string    `gorm:"not null;default:waiting" json:"status"`
+	CreatedAt       time.Time `json:"createdAt"`
+}
+
+func (w *WaitlistEntry) BeforeCreate(tx *gorm.DB) error {
+	if w.ID == "" {
+		w.ID = newUUID()
+	}
+	return nil
+}
+
+type FlashFillOffer struct {
+	ID                   string     `gorm:"primaryKey;type:uuid" json:"id"`
+	SalonID              string     `gorm:"not null;index" json:"salonId"`
+	AppointmentID        *string    `gorm:"index" json:"appointmentId,omitempty"`
+	ServiceID            string     `gorm:"not null" json:"serviceId"`
+	ProfessionalID       string     `gorm:"not null" json:"professionalId"`
+	SlotDate             time.Time  `gorm:"not null" json:"slotDate"`
+	EndsAt               time.Time  `gorm:"not null" json:"endsAt"`
+	DiscountPercent      int        `gorm:"not null;default:0" json:"discountPercent"`
+	Token                string     `gorm:"uniqueIndex;not null" json:"token"`
+	Status               string     `gorm:"not null;default:open" json:"status"`
+	HeldByPhone          string     `gorm:"not null;default:''" json:"heldByPhone,omitempty"`
+	HeldUntil            *time.Time `json:"heldUntil,omitempty"`
+	ClaimedAppointmentID *string    `json:"claimedAppointmentId,omitempty"`
+	ExpiresAt            time.Time  `gorm:"not null" json:"expiresAt"`
+	CreatedAt            time.Time  `json:"createdAt"`
+}
+
+func (f *FlashFillOffer) BeforeCreate(tx *gorm.DB) error {
+	if f.ID == "" {
+		f.ID = newUUID()
 	}
 	return nil
 }

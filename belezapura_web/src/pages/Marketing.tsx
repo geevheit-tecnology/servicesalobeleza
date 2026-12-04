@@ -8,9 +8,10 @@ import {
   CheckCircle2, ChevronDown, Copy, Play, CheckCheck, Moon, Sun
 } from "lucide-react";
 import { Button, Badge } from "@/components/ui";
+import { BrandLogo } from "@/components/BrandLogo";
 import { formatCurrency } from "@/utils/formatters";
 
-// Cenários da Demonstração Interativa do BelezaPura
+// Cenários da Demonstração Interativa do GeevheitBeauty
 interface BookingScenario {
   id: string;
   service: string;
@@ -55,7 +56,7 @@ const BOOKING_SCENARIOS: BookingScenario[] = [
   }
 ];
 
-// Benefícios Centrais do BelezaPura
+// Benefícios Centrais do GeevheitBeauty
 const CORE_BENEFITS = [
   {
     icon: ShieldCheck,
@@ -99,7 +100,7 @@ const CORE_BENEFITS = [
   }
 ];
 
-// FAQs Oficiais BelezaPura
+// FAQs Oficiais GeevheitBeauty
 function getFaqItems(trialDays: number) {
   return [
     {
@@ -108,14 +109,14 @@ function getFaqItems(trialDays: number) {
     },
   {
     q: "Para onde vai o dinheiro do sinal cobrado no Pix?",
-    a: "O valor do sinal vai 100% diretamente para a sua chave Pix bancária cadastrada. O BelezaPura não retém seu dinheiro e não cobra porcentagem sobre o agendamento. Você confere o recebimento no seu aplicativo bancário e confirma a reserva no painel."
+    a: "O valor do sinal vai 100% diretamente para a sua chave Pix bancária cadastrada. O GeevheitBeauty não retém seu dinheiro e não cobra porcentagem sobre o agendamento. Você confere o recebimento no seu aplicativo bancário e confirma a reserva no painel."
   },
   {
     q: "Minhas clientes precisam baixar algum aplicativo?",
     a: "Não! O agendamento é feito pelo navegador do celular através do link exclusivo da sua bio do Instagram ou WhatsApp. É rápido, leve e não ocupa memória do aparelho."
   },
   {
-    q: "O BelezaPura serve para profissionais que atendem sozinhas?",
+    q: "O GeevheitBeauty serve para profissionais que atendem sozinhas?",
     a: "Com certeza! É ideal para nail designers, esteticistas e profissionais de bronzeamento que atendem de forma autônoma e precisam que a agenda trabalhe enquanto estão com a mão no procedimento."
   },
   {
@@ -157,7 +158,7 @@ export default function Marketing() {
     return () => clearInterval(scenarioTimer);
   }, []);
 
-  // Calculadora de Retorno do BelezaPura
+  // Calculadora de Retorno do GeevheitBeauty
   const [numStaff, setNumStaff] = useState<number>(3);
   const [ticketMedio, setTicketMedio] = useState<number>(85);
   const [noShowsPerWeek, setNoShowsPerWeek] = useState<number>(4);
@@ -218,14 +219,12 @@ export default function Marketing() {
       <header className="sticky top-0 z-40 bg-[#FDFBF9]/85 backdrop-blur-xl border-b border-[#EFE4E6]">
         <div className="max-w-7xl mx-auto px-5 h-20 flex items-center justify-between">
           
-          {/* Logo BelezaPura */}
+          {/* Logo GeevheitBeauty */}
           <div className="flex items-center gap-3 cursor-pointer group" onClick={() => navigate("/")}>
-            <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-[#D98A98] to-[#B55969] text-white flex items-center justify-center shadow-md shadow-rose-200/60 group-hover:scale-105 transition-transform">
-              <Sparkles className="w-5 h-5 text-white" />
-            </div>
+            <BrandLogo className="h-10 w-10 rounded-2xl shadow-md shadow-rose-200/60 group-hover:scale-105 transition-transform" />
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5">
-                <span className="font-serif text-2xl font-bold tracking-tight text-[#1F1A1C]">BelezaPura</span>
+                <span className="font-serif text-2xl font-bold tracking-tight text-[#1F1A1C]">GeevheitBeauty</span>
                 <span className="brand-badge text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Atelier</span>
               </div>
               <span className="text-[10px] text-[#8C7A7F] font-medium tracking-wider uppercase">Estética, Bronze & Unhas</span>
@@ -390,7 +389,7 @@ export default function Marketing() {
 
           </div>
 
-          {/* Hero Right Visual: Demonstrador do Agendamento BelezaPura */}
+          {/* Hero Right Visual: Demonstrador do Agendamento GeevheitBeauty */}
           <div className="lg:col-span-5 min-w-0 w-full flex justify-center lg:justify-end animate-fade-up">
             <div className="w-full max-w-[380px] min-w-0 relative animate-float-gentle">
               
@@ -428,7 +427,7 @@ export default function Marketing() {
                       </div>
                       <div>
                         <div className="text-sm font-serif font-bold text-white flex items-center gap-1.5">
-                          Studio BelezaPura
+                          Studio GeevheitBeauty
                         </div>
                         <div className="text-[11px] text-rose-50 flex items-center gap-1.5">
                           <span className="relative flex h-2 w-2">
@@ -790,7 +789,7 @@ export default function Marketing() {
         </div>
       </section>
 
-      {/* Calculadora de Retorno Real do BelezaPura */}
+      {/* Calculadora de Retorno Real do GeevheitBeauty */}
       <section id="calculadora" className="relative z-10 py-24 max-w-7xl mx-auto px-5">
         <div className="text-center max-w-3xl mx-auto mb-16 animate-fade-up">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-50 border border-rose-200/70 text-[#9F4356] text-xs font-semibold mb-4 shadow-2xs">
@@ -921,7 +920,7 @@ export default function Marketing() {
         </div>
       </section>
 
-      {/* Planos Oficiais BelezaPura */}
+      {/* Planos Oficiais GeevheitBeauty */}
       <PlanCatalog onTrialDaysLoaded={setTrialDays} />
 
       {/* FAQ */}
@@ -934,7 +933,7 @@ export default function Marketing() {
             Perguntas & Respostas
           </h2>
           <p className="text-[#5E5054] text-base sm:text-lg">
-            Tudo o que você precisa saber sobre a experiência BelezaPura.
+            Tudo o que você precisa saber sobre a experiência GeevheitBeauty.
           </p>
         </div>
 
@@ -1003,10 +1002,8 @@ export default function Marketing() {
           
           <div className="flex flex-col items-center md:items-start gap-2 text-center md:text-left">
             <div className="flex items-center gap-2.5">
-              <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-[#D98A98] to-[#B55969] flex items-center justify-center shadow-sm">
-                <Sparkles className="w-4 h-4 text-white" />
-              </div>
-              <span className="font-serif text-xl font-bold text-[#1F1A1C] tracking-tight">BelezaPura</span>
+              <BrandLogo className="h-8 w-8 rounded-xl" />
+              <span className="font-serif text-xl font-bold text-[#1F1A1C] tracking-tight">GeevheitBeauty</span>
               <span className="text-xs text-[#9F4356] font-semibold">Estética & Unhas</span>
             </div>
             <p className="text-xs text-[#6E6266] max-w-sm mt-1">
@@ -1033,7 +1030,7 @@ export default function Marketing() {
               </a>
             </p>
             <p className="text-xs text-[#8C7A7F] mt-1">
-              © 2026 BelezaPura. Todos os direitos reservados.
+              © 2026 GeevheitBeauty. Todos os direitos reservados.
             </p>
           </div>
 

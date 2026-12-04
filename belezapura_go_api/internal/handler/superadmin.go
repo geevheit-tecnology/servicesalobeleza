@@ -183,6 +183,10 @@ func GetSalons(c *gin.Context) {
 			"whatsappLimit":        wa.Limit,
 			"whatsappPlanLimit":    wa.PlanLimit,
 			"whatsappUsed":         wa.Used,
+			"shopLookEnabled":      s.ShopLookEnabled,
+			"returnRadarEnabled":   s.ReturnRadarEnabled,
+			"flashFillEnabled":     s.FlashFillEnabled,
+			"instagramAiEnabled":   s.InstagramAIEnabled,
 		})
 	}
 
@@ -241,6 +245,10 @@ func UpdateSalon(c *gin.Context) {
 		TrialEnds            *string `json:"trialEnds"`
 		WhatsAppEnabled      *bool   `json:"whatsappEnabled"`
 		WhatsAppMonthlyLimit *int    `json:"whatsappMonthlyLimit"`
+		ShopLookEnabled      *bool   `json:"shopLookEnabled"`
+		ReturnRadarEnabled   *bool   `json:"returnRadarEnabled"`
+		FlashFillEnabled     *bool   `json:"flashFillEnabled"`
+		InstagramAIEnabled   *bool   `json:"instagramAiEnabled"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Dados inválidos."})
@@ -255,6 +263,26 @@ func UpdateSalon(c *gin.Context) {
 		}
 		if body.WhatsAppMonthlyLimit != nil && *body.WhatsAppMonthlyLimit >= 0 {
 			if err := tx.Model(&salon).Update("whatsapp_monthly_limit", *body.WhatsAppMonthlyLimit).Error; err != nil {
+				return err
+			}
+		}
+		if body.ShopLookEnabled != nil {
+			if err := tx.Model(&salon).Update("shop_look_enabled", *body.ShopLookEnabled).Error; err != nil {
+				return err
+			}
+		}
+		if body.ReturnRadarEnabled != nil {
+			if err := tx.Model(&salon).Update("return_radar_enabled", *body.ReturnRadarEnabled).Error; err != nil {
+				return err
+			}
+		}
+		if body.FlashFillEnabled != nil {
+			if err := tx.Model(&salon).Update("flash_fill_enabled", *body.FlashFillEnabled).Error; err != nil {
+				return err
+			}
+		}
+		if body.InstagramAIEnabled != nil {
+			if err := tx.Model(&salon).Update("instagram_ai_enabled", *body.InstagramAIEnabled).Error; err != nil {
 				return err
 			}
 		}
@@ -435,7 +463,7 @@ func GetSettings(c *gin.Context) {
 	if err := db.DB.First(&settings).Error; err != nil {
 		// create defaults
 		settings = db.SystemSettings{
-			PlatformName: "BelezaPura",
+			PlatformName: "GeevheitBeauty",
 			Domain:       "servicesalobeleza.vercel.app",
 			SupportEmail: "geevheittecnology@gmail.com",
 			TrialDays:    14,
@@ -466,7 +494,7 @@ func UpdateSettings(c *gin.Context) {
 	var settings db.SystemSettings
 	if err := db.DB.First(&settings).Error; err != nil {
 		settings = db.SystemSettings{
-			PlatformName: "BelezaPura",
+			PlatformName: "GeevheitBeauty",
 			Domain:       "servicesalobeleza.vercel.app",
 			SupportEmail: "geevheittecnology@gmail.com",
 			TrialDays:    14,

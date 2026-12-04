@@ -23,7 +23,7 @@ export default function RefundPolicy() {
               <div className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center shadow-sm">
                 <Sparkles className="w-3.5 h-3.5 text-white" />
               </div>
-              <span className="font-serif text-lg font-semibold tracking-tight">BelezaPura</span>
+              <span className="font-serif text-lg font-semibold tracking-tight">GeevheitBeauty</span>
             </div>
           </div>
 
@@ -42,7 +42,7 @@ export default function RefundPolicy() {
             Política de Cancelamento e Reembolso
           </h1>
           <p className="text-muted-foreground text-base md:text-lg max-w-3xl leading-relaxed">
-            Transparência total para assinaturas contratadas na plataforma <strong>BelezaPura</strong>, operada por <strong>Geevheith Software Solutions</strong> (São Paulo - SP), em estrita observância ao Código de Defesa do Consumidor (Lei nº 8.078/1990).
+            Transparência total para assinaturas contratadas na plataforma <strong>GeevheitBeauty</strong>, operada por <strong>Geevheith Software Solutions</strong> (São Paulo - SP), em estrita observância ao Código de Defesa do Consumidor (Lei nº 8.078/1990).
           </p>
         </div>
 
@@ -86,7 +86,7 @@ export default function RefundPolicy() {
             <ShieldAlert className="w-5 h-5 text-primary" /> 4. Sinal PIX entre Cliente Final e Salão
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            O sinal de agendamento pago via PIX pelo cliente final diretamente na conta do salão parceiro é regido pela política de cancelamento do próprio estabelecimento. O BelezaPura não intermedia nem retém esses valores.
+            O sinal de agendamento pago via PIX pelo cliente final diretamente na conta do salão parceiro é regido pela política de cancelamento do próprio estabelecimento. O GeevheitBeauty não intermedia nem retém esses valores.
           </p>
         </section>
 

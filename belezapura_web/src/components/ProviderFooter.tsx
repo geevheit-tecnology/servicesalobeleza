@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { Sparkles } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export function ProviderFooter() {
   const navigate = useNavigate();
@@ -13,10 +13,8 @@ export function ProviderFooter() {
       <div className="max-w-5xl mx-auto px-5 space-y-6">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <div className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center shadow-xs">
-              <Sparkles className="w-3.5 h-3.5 text-white" />
-            </div>
-            <span className="font-serif text-base font-semibold text-foreground">BelezaPura</span>
+            <BrandLogo className="h-7 w-7 rounded-lg" />
+            <span className="font-serif text-base font-semibold text-foreground">GeevheitBeauty</span>
           </div>
 
           <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-medium">
@@ -42,7 +40,7 @@ export function ProviderFooter() {
         </div>
 
         <div className="border-t border-border/70 pt-4 text-center md:text-left flex flex-col md:flex-row items-center justify-between gap-2 leading-relaxed">
-          <div>© 2026 BelezaPura. Todos os direitos reservados.</div>
+          <div>© 2026 GeevheitBeauty. Todos os direitos reservados.</div>
         </div>
       </div>
     </footer>

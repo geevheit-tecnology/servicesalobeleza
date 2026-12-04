@@ -1,14 +1,15 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, Navigate } from "react-router-dom";
 import {
-  LayoutDashboard, Calendar, Users, Scissors, Clock,
+  LayoutDashboard, Calendar, Users, Clock,
   Menu, X, Bell, ChevronDown,
   Building2, Check,
-  LogOut, Lock, Crown, Bot
+  LogOut, Lock, Crown, Bot, RotateCcw, Zap
 } from "lucide-react";
 import { Button, Badge, Avatar } from "@/components/ui";
+import { BrandLogo } from "@/components/BrandLogo";
 
-import { NAV, DashboardView, AgendaView, AppointmentsView, ClientsView, FinanceiroView, ComissoesView, AvaliacoesView, PaginaSalaoView, ServicosView, ProfissionaisView, HorariosView, RelatoriosView, ConfiguracoesView, NovoAgendamentoModal, EstoqueView, ChatbotWhatsAppView } from './dashboard/views';
+import { NAV, DashboardView, AgendaView, AppointmentsView, ClientsView, FinanceiroView, ComissoesView, AvaliacoesView, PaginaSalaoView, ServicosView, ProfissionaisView, HorariosView, RelatoriosView, ConfiguracoesView, NovoAgendamentoModal, EstoqueView, ChatbotWhatsAppView, RadarRetornoView, PreenchimentoRelampagoView } from './dashboard/views';
 
 export default function SalonDashboard() {
   const navigate = useNavigate();
@@ -22,15 +23,22 @@ export default function SalonDashboard() {
   const [userName] = useState<string>(localStorage.getItem('userName') || 'Responsável');
 
 
+  const [returnRadarEnabled, setReturnRadarEnabled] = useState<boolean>(false);
+  const [flashFillEnabled, setFlashFillEnabled] = useState<boolean>(false);
+
   const allowedNav = useMemo(() => {
+    const extra: any[] = [];
+    if (returnRadarEnabled) extra.push({ id: "radar", label: "Radar de Retorno", icon: RotateCcw });
+    if (flashFillEnabled) extra.push({ id: "relampago", label: "Preenchimento Relâmpago", icon: Zap });
+    const baseNav = extra.length > 0 ? [...NAV, ...extra] : NAV;
     if (role === 'professional') {
-      return NAV.filter(n => ['agenda', 'avaliacoes', 'pagina'].includes(n.id));
+      return baseNav.filter(n => ['agenda', 'avaliacoes', 'pagina'].includes(n.id));
     }
     if (role === 'receptionist') {
-      return NAV.filter(n => !['financeiro', 'comissoes', 'relatorios', 'configuracoes', 'estoque'].includes(n.id));
+      return baseNav.filter(n => !['financeiro', 'comissoes', 'relatorios', 'configuracoes', 'estoque', 'radar', 'relampago'].includes(n.id));
     }
-    return NAV;
-  }, [role]);
+    return baseNav;
+  }, [role, returnRadarEnabled, flashFillEnabled]);
 
   const [planName, setPlanName] = useState<string>("Trial 14 Dias");
   const [trialExpired, setTrialExpired] = useState<boolean>(false);
@@ -66,6 +74,8 @@ export default function SalonDashboard() {
       })
       .then(data => {
         if (data) {
+          setReturnRadarEnabled(Boolean(data.returnRadarEnabled));
+          setFlashFillEnabled(Boolean(data.flashFillEnabled));
           if (data.trialExpired) {
             setTrialExpired(true);
           }
@@ -120,7 +130,7 @@ export default function SalonDashboard() {
         amount: Number(data.amount || 0),
         pixCode: data.pixCode || "",
         pixKey: data.pixKey || "",
-        pixName: data.pixName || "BelezaPura",
+        pixName: data.pixName || "GeevheitBeauty",
         message: data.message || "Solicitação registrada! Realize o pagamento via Pix para ativar seu plano.",
       });
     } catch (err: any) {
@@ -202,6 +212,8 @@ export default function SalonDashboard() {
       case "avaliacoes": return <AvaliacoesView />;
       case "pagina": return <PaginaSalaoView />;
       case "chatbot": return <ChatbotWhatsAppView />;
+      case "radar": return returnRadarEnabled ? <RadarRetornoView /> : null;
+      case "relampago": return flashFillEnabled ? <PreenchimentoRelampagoView /> : null;
       case "relatorios": return <RelatoriosView />;
       case "configuracoes": return <ConfiguracoesView />;
       default: return null;
@@ -231,11 +243,9 @@ export default function SalonDashboard() {
       }`}>
         <div className="h-14 flex items-center justify-between px-4 border-b border-border">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center">
-              <Scissors className="w-3.5 h-3.5 text-white" />
-            </div>
+            <BrandLogo className="w-7 h-7 rounded-lg" />
             <div className="flex flex-col">
-              <span className="font-bold text-sm leading-tight">Beleza<span className="text-primary">Pura</span></span>
+              <span className="font-bold text-sm leading-tight">Geevheit<span className="text-primary">Beauty</span></span>
               <span className="text-[10px] text-primary font-semibold">{planName}</span>
             </div>
           </div>
@@ -299,11 +309,9 @@ export default function SalonDashboard() {
         <div className="h-14 flex items-center justify-between px-4 border-b border-border">
           {sidebarOpen && (
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center">
-                <Scissors className="w-3.5 h-3.5 text-white" />
-              </div>
+              <BrandLogo className="w-7 h-7 rounded-lg" />
               <div className="flex flex-col">
-                <span className="font-bold text-sm leading-tight">Beleza<span className="text-primary">Pura</span></span>
+                <span className="font-bold text-sm leading-tight">Geevheit<span className="text-primary">Beauty</span></span>
                 <span className="text-[10px] text-primary font-semibold">{planName}</span>
               </div>
             </div>

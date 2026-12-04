@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Sparkles, ArrowRight, ArrowLeft, Lock, Mail, Loader2, ShieldCheck } from "lucide-react";
+import { ArrowRight, ArrowLeft, Lock, Mail, Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -106,13 +107,13 @@ export default function Login() {
 
         <div className="flex flex-col items-center mb-8">
           <div
-            className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center shadow-lg mb-4 cursor-pointer hover:scale-105 transition-transform"
+            className="mb-4 cursor-pointer hover:scale-105 transition-transform"
             onClick={() => navigate("/")}
           >
-            <Sparkles className="w-6 h-6 text-white" />
+            <BrandLogo className="w-14 h-14 rounded-2xl shadow-lg" />
           </div>
           <h1 className="font-bold text-3xl tracking-tight text-foreground">
-            Beleza<span className="text-primary">Pura</span>
+            Geevheit<span className="text-primary">Beauty</span>
           </h1>
           <p className="text-muted-foreground mt-1.5 text-center text-sm">
             Acesse o painel do seu salão ou clínica

@@ -11,6 +11,7 @@ import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from "recharts";
 import { Button, Badge, Avatar } from "@/components/ui";
+import { BrandLogo } from "@/components/BrandLogo";
 
 const NAV = [
   { id: "overview", label: "Visão geral", icon: LayoutDashboard },
@@ -110,7 +111,7 @@ function OverviewView({ overviewData, salonsData, plansData, onNavigate, onRefre
               Sincronizado com Supabase em Tempo Real
             </div>
             <h1 className="font-serif text-2xl sm:text-3xl font-bold text-foreground">
-              Centro de Comando • BelezaPura SaaS
+              Centro de Comando • GeevheitBeauty SaaS
             </h1>
             <p className="text-muted-foreground text-xs sm:text-sm max-w-2xl">
               Qualquer alteração em planos, preços, trials ou status de salões é gravada diretamente no banco de dados e refletida em todos os aparelhos imediatamente.
@@ -318,6 +319,7 @@ function SaloesView({ salonsData, plansData, onRefresh }: { salonsData: any; pla
   const [editSalonForm, setEditSalonForm] = useState({
     id: '', name: '', owner: '', plan: 'Studio', status: 'TRIAL', trialEnds: '',
     whatsappEnabled: false, whatsappMonthlyLimit: '0', whatsappUsed: 0, whatsappPlanLimit: 0,
+    shopLookEnabled: false, returnRadarEnabled: false, flashFillEnabled: false, instagramAiEnabled: false,
   });
   const [savingSalon, setSavingSalon] = useState(false);
   const [search, setSearch] = useState("");
@@ -363,6 +365,10 @@ function SaloesView({ salonsData, plansData, onRefresh }: { salonsData: any; pla
         whatsappMonthlyLimit: String(salon.whatsappMonthlyLimit ?? 0),
         whatsappUsed: Number(salon.whatsappUsed ?? 0),
         whatsappPlanLimit: Number(salon.whatsappPlanLimit ?? 0),
+        shopLookEnabled: Boolean(salon.shopLookEnabled),
+        returnRadarEnabled: Boolean(salon.returnRadarEnabled),
+        flashFillEnabled: Boolean(salon.flashFillEnabled),
+        instagramAiEnabled: Boolean(salon.instagramAiEnabled),
       });
       setDrawerInfo({ salonName: salon.name, type: 'edit' });
     } else if (action === 'history') {
@@ -392,6 +398,10 @@ function SaloesView({ salonsData, plansData, onRefresh }: { salonsData: any; pla
           trialEnds: editSalonForm.trialEnds,
           whatsappEnabled: editSalonForm.whatsappEnabled,
           whatsappMonthlyLimit: customLimit,
+          shopLookEnabled: editSalonForm.shopLookEnabled,
+          returnRadarEnabled: editSalonForm.returnRadarEnabled,
+          flashFillEnabled: editSalonForm.flashFillEnabled,
+          instagramAiEnabled: editSalonForm.instagramAiEnabled,
         })
       });
       if (!res.ok) {
@@ -699,6 +709,32 @@ function SaloesView({ salonsData, plansData, onRefresh }: { salonsData: any; pla
                     <div className="text-xs text-muted-foreground">
                       Usado neste mês: <strong className="text-foreground">{editSalonForm.whatsappUsed}</strong> disparos
                     </div>
+                  </div>
+
+                  <div className="border border-border rounded-xl p-4 space-y-2.5 bg-muted/20">
+                    <div>
+                      <div className="text-sm font-semibold">Diferenciais Verticais (Sob Demanda / Plano Superior)</div>
+                      <div className="text-[11px] text-muted-foreground">Desligados por padrão. Ative apenas quando contratado.</div>
+                    </div>
+                    {[
+                      { key: 'shopLookEnabled', label: 'Shop the Look (Vitrine Visual)', desc: 'Agendamento direto pelas fotos dos resultados.' },
+                      { key: 'returnRadarEnabled', label: 'Radar de Retorno', desc: 'Recorrência automática de clientes inativos.' },
+                      { key: 'flashFillEnabled', label: 'Preenchimento Relâmpago', desc: 'Recuperação automática de horários cancelados.' },
+                      { key: 'instagramAiEnabled', label: 'Modo Instagram com IA', desc: 'Geração assistida de vitrine e identidade visual.' },
+                    ].map(mod => (
+                      <label key={mod.key} className="flex items-center justify-between gap-3 py-1.5 border-t border-border/60 first:border-t-0 cursor-pointer">
+                        <div>
+                          <div className="text-xs font-semibold text-foreground">{mod.label}</div>
+                          <div className="text-[11px] text-muted-foreground">{mod.desc}</div>
+                        </div>
+                        <input
+                          type="checkbox"
+                          checked={Boolean((editSalonForm as any)[mod.key])}
+                          onChange={e => setEditSalonForm({ ...editSalonForm, [mod.key]: e.target.checked })}
+                          className="w-4 h-4 shrink-0"
+                        />
+                      </label>
+                    ))}
                   </div>
                   <Button className="w-full mt-4" onClick={handleSaveSalonEdit} disabled={savingSalon}>
                     {savingSalon ? "Salvando..." : "Salvar Alterações"}
@@ -1923,7 +1959,7 @@ function UsuariosView() {
 
 function ConfiguracoesAdminView({ onSettingsChanged }: { onSettingsChanged?: () => void }) {
   const [platformData, setPlatformData] = useState({
-    platformName: "BelezaPura",
+    platformName: "GeevheitBeauty",
     domain: "servicesalobeleza.vercel.app",
     supportEmail: "geevheittecnology@gmail.com",
     pixKey: "",
@@ -1955,11 +1991,11 @@ function ConfiguracoesAdminView({ onSettingsChanged }: { onSettingsChanged?: () 
       .then(res => res.json())
       .then(data => {
         setPlatformData({
-          platformName: data.platformName || "BelezaPura",
+          platformName: data.platformName || "GeevheitBeauty",
           domain: data.domain || "servicesalobeleza.vercel.app",
           supportEmail: data.supportEmail || "geevheittecnology@gmail.com",
           pixKey: data.pixKey || "",
-          pixName: data.pixName || data.platformName || "BelezaPura",
+          pixName: data.pixName || data.platformName || "GeevheitBeauty",
         });
         setTrialData(prev => ({
           ...prev,
@@ -2582,11 +2618,9 @@ export default function SuperAdmin() {
       }`}>
         <div className="h-16 flex items-center justify-between px-5 border-b border-border">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#D98A98] to-[#B55969] flex items-center justify-center shadow-sm">
-              <Sparkles className="w-4 h-4 text-white" />
-            </div>
+            <BrandLogo className="w-8 h-8 rounded-xl" />
             <div>
-              <div className="text-foreground font-serif text-sm font-bold">BelezaPura</div>
+              <div className="text-foreground font-serif text-sm font-bold">GeevheitBeauty</div>
               <div className="text-primary text-[11px] font-semibold">Centro de Controle</div>
             </div>
           </div>
@@ -2629,11 +2663,9 @@ export default function SuperAdmin() {
       {/* Desktop Sidebar Suave & Editorial */}
       <aside className="hidden md:flex w-64 shrink-0 bg-card border-r border-border flex-col">
         <div className="h-16 flex items-center gap-2.5 px-5 border-b border-border">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#D98A98] to-[#B55969] flex items-center justify-center shadow-sm">
-            <Sparkles className="w-4 h-4 text-white" />
-          </div>
+          <BrandLogo className="w-9 h-9 rounded-xl" />
           <div>
-            <div className="text-foreground font-serif text-base font-bold leading-tight">BelezaPura</div>
+            <div className="text-foreground font-serif text-base font-bold leading-tight">GeevheitBeauty</div>
             <div className="text-primary text-[11px] font-semibold">Centro de Controle</div>
           </div>
         </div>

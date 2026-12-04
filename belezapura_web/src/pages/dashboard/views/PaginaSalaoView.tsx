@@ -6,6 +6,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui";
 import { optimizeImage, PRESETS } from "@/utils/imageOptimizer";
+import { ShopLookManager } from "./ShopLookManager";
+import { InstagramAIManager } from "./InstagramAIManager";
 
 export function PaginaSalaoView() {
   const [tab, setTab] = useState<"desktop" | "mobile">("desktop");
@@ -21,6 +23,29 @@ export function PaginaSalaoView() {
   const [cover, setCover] = useState<string>("");
   const [gallery, setGallery] = useState<string[]>([]);
   const [successMsg, setSuccessMsg] = useState("");
+  const [shopLookItems, setShopLookItems] = useState<any[]>([]);
+  const [shopLookTitle, setShopLookTitle] = useState("");
+  const [shopLookDesc, setShopLookDesc] = useState("");
+  const [shopLookImage, setShopLookImage] = useState("");
+  const [shopLookServiceId, setShopLookServiceId] = useState("");
+  const [shopLookProId, setShopLookProId] = useState("");
+  const [savingLook, setSavingLook] = useState(false);
+
+  const loadShopLook = () => {
+    const token = localStorage.getItem('token');
+    fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3050'}/api/salon/shop-look`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    })
+      .then(r => r.json())
+      .then(res => {
+        if (res?.enabled && Array.isArray(res.items)) {
+          setShopLookItems(res.items);
+        } else {
+          setShopLookItems([]);
+        }
+      })
+      .catch(() => setShopLookItems([]));
+  };
 
   const loadSalon = () => {
     setLoading(true);
@@ -45,6 +70,9 @@ export function PaginaSalaoView() {
           }
         } else {
           setGallery([]);
+        }
+        if (d.shopLookEnabled) {
+          loadShopLook();
         }
       })
       .catch(console.error)
@@ -256,6 +284,22 @@ export function PaginaSalaoView() {
             </div>
           </div>
 
+          {/* Shop the Look (visível somente quando liberado pelo Super Admin) */}
+          {salonData?.shopLookEnabled && (
+            <ShopLookManager
+              services={Array.isArray(salonData.services) ? salonData.services : []}
+              professionals={Array.isArray(salonData.professionals) ? salonData.professionals : []}
+            />
+          )}
+
+          {/* Modo Instagram com IA (visível somente quando liberado pelo Super Admin) */}
+          {salonData?.instagramAiEnabled && (
+            <InstagramAIManager
+              initialInstagram={salonData.instagram || ""}
+              onApplied={loadSalon}
+            />
+          )}
+
           {/* Cor Principal */}
           <div>
             <label className="text-xs font-medium text-muted-foreground mb-2 block">Cor de Destaque da Sua Marca</label>
@@ -282,6 +326,147 @@ export function PaginaSalaoView() {
               className="w-full h-10 rounded-lg border border-border px-3 text-sm outline-none focus:border-primary bg-background" 
             />
           </div>
+
+          {/* Shop the Look (somente quando liberado pelo Super Admin) */}
+          {salonData?.shopLookEnabled && (
+            <div className="pt-4 border-t border-border space-y-3">
+              <div>
+                <div className="text-sm font-semibold flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 text-primary" /> Shop the Look (Vitrine Visual)
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  Associe fotos de resultados aos seus serviços para a cliente agendar direto pela imagem.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2.5 bg-muted/20 p-3 rounded-xl border border-border">
+                <div className="flex items-center gap-3">
+                  {shopLookImage ? (
+                    <img src={shopLookImage} alt="Preview do look" className="w-16 h-16 rounded-xl object-cover border border-border shrink-0" />
+                  ) : (
+                    <div className="w-16 h-16 rounded-xl border border-dashed border-border flex items-center justify-center text-muted-foreground shrink-0">
+                      <Camera className="w-5 h-5" />
+                    </div>
+                  )}
+                  <label className="text-xs font-medium text-primary hover:underline cursor-pointer">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        try {
+                          const base64 = await optimizeImage(file, PRESETS.gallery);
+                          setShopLookImage(base64);
+                        } catch {
+                          alert("Erro ao processar imagem.");
+                        }
+                      }}
+                    />
+                    {shopLookImage ? "Trocar foto do look" : "Selecionar foto do resultado"}
+                  </label>
+                </div>
+
+                <input
+                  value={shopLookTitle}
+                  onChange={e => setShopLookTitle(e.target.value)}
+                  placeholder="Título do look (ex: Morena Iluminada)"
+                  className="w-full h-9 rounded-lg border border-border px-3 text-xs bg-background outline-none focus:border-primary"
+                />
+                <input
+                  value={shopLookDesc}
+                  onChange={e => setShopLookDesc(e.target.value)}
+                  placeholder="Descrição curta (opcional)"
+                  className="w-full h-9 rounded-lg border border-border px-3 text-xs bg-background outline-none focus:border-primary"
+                />
+                <select
+                  value={shopLookServiceId}
+                  onChange={e => setShopLookServiceId(e.target.value)}
+                  className="w-full h-9 rounded-lg border border-border px-3 text-xs bg-background outline-none focus:border-primary"
+                >
+                  <option value="">Selecione o serviço associado *</option>
+                  {(salonData.services || []).map((s: any) => (
+                    <option key={s.id} value={s.id}>{s.name} (R$ {Number(s.price || 0).toFixed(2)})</option>
+                  ))}
+                </select>
+                <select
+                  value={shopLookProId}
+                  onChange={e => setShopLookProId(e.target.value)}
+                  className="w-full h-9 rounded-lg border border-border px-3 text-xs bg-background outline-none focus:border-primary"
+                >
+                  <option value="">Profissional (opcional)</option>
+                  {(salonData.professionals || []).map((p: any) => (
+                    <option key={p.id} value={p.id}>{p.name}</option>
+                  ))}
+                </select>
+
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={savingLook || !shopLookTitle.trim() || !shopLookImage || !shopLookServiceId}
+                  onClick={async () => {
+                    setSavingLook(true);
+                    try {
+                      const token = localStorage.getItem('token');
+                      const res = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3050'}/api/salon/shop-look`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                        body: JSON.stringify({
+                          title: shopLookTitle.trim(),
+                          description: shopLookDesc.trim(),
+                          imageUrl: shopLookImage,
+                          serviceId: shopLookServiceId,
+                          professionalId: shopLookProId || null,
+                        })
+                      });
+                      if (!res.ok) throw new Error("Erro ao salvar look.");
+                      setShopLookTitle("");
+                      setShopLookDesc("");
+                      setShopLookImage("");
+                      setShopLookServiceId("");
+                      setShopLookProId("");
+                      loadShopLook();
+                    } catch (err: any) {
+                      alert(err.message || "Erro ao adicionar look.");
+                    } finally {
+                      setSavingLook(false);
+                    }
+                  }}
+                >
+                  {savingLook ? "Salvando look..." : "Adicionar ao Shop the Look"}
+                </Button>
+              </div>
+
+              {shopLookItems.length > 0 && (
+                <div className="grid grid-cols-2 gap-2">
+                  {shopLookItems.map(item => (
+                    <div key={item.id} className="relative rounded-xl border border-border overflow-hidden bg-card">
+                      <img src={item.imageUrl} alt={item.title} className="w-full h-24 object-cover" />
+                      <div className="p-2">
+                        <div className="text-xs font-semibold truncate">{item.title}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const token = localStorage.getItem('token');
+                          const res = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3050'}/api/salon/shop-look/${item.id}`, {
+                            method: 'DELETE',
+                            headers: { 'Authorization': `Bearer ${token}` }
+                          });
+                          if (res.ok) loadShopLook();
+                        }}
+                        className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/70 text-white flex items-center justify-center"
+                        title="Remover look"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Links e Compartilhamento */}
           <div className="pt-3 border-t border-border flex flex-wrap gap-2">

@@ -35,7 +35,7 @@ func GetSalonPaymentReceipt(c *gin.Context) {
 	var salon db.Salon
 	_ = db.DB.First(&salon, "id = ?", salonID).Error
 
-	planName := "Plano BelezaPura"
+	planName := "Plano GeevheitBeauty"
 	if sub.Plan != nil && sub.Plan.Name != "" {
 		planName = sub.Plan.Name
 	}

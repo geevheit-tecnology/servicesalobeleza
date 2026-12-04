@@ -33,7 +33,7 @@ func Send(ctx context.Context, msg Email) error {
 	}
 	from := strings.TrimSpace(os.Getenv("MAIL_FROM"))
 	if from == "" {
-		from = "BelezaPura <nao-responda@belezapura.com.br>"
+		from = "GeevheitBeauty <nao-responda@belezapura.com.br>"
 	}
 
 	if apiKey := strings.TrimSpace(os.Getenv("RESEND_API_KEY")); apiKey != "" {
@@ -103,12 +103,12 @@ func SendAsync(msg Email) {
 func SendPasswordReset(to, name, resetURL string) {
 	SendAsync(Email{
 		To:      to,
-		Subject: "Recuperação de senha — BelezaPura",
+		Subject: "Recuperação de senha — GeevheitBeauty",
 		Text: fmt.Sprintf(
-			"Olá, %s!\n\nRecebemos uma solicitação para redefinir a senha da sua conta BelezaPura.\n\n"+
+			"Olá, %s!\n\nRecebemos uma solicitação para redefinir a senha da sua conta GeevheitBeauty.\n\n"+
 				"Use o link abaixo (válido por 30 minutos e de uso único):\n%s\n\n"+
 				"Se você não solicitou esta alteração, ignore este e-mail. Sua senha permanece protegida.\n\n"+
-				"Equipe BelezaPura",
+				"Equipe GeevheitBeauty",
 			name, resetURL,
 		),
 	})
@@ -117,12 +117,12 @@ func SendPasswordReset(to, name, resetURL string) {
 func SendPaymentReceipt(to, salonName, planName, reference string, amount float64, periodEnd time.Time) {
 	SendAsync(Email{
 		To:      to,
-		Subject: fmt.Sprintf("Recibo de assinatura BelezaPura — Plano %s", planName),
+		Subject: fmt.Sprintf("Recibo de assinatura GeevheitBeauty — Plano %s", planName),
 		Text: fmt.Sprintf(
-			"Olá, %s!\n\nConfirmamos o recebimento do pagamento da sua assinatura BelezaPura.\n\n"+
+			"Olá, %s!\n\nConfirmamos o recebimento do pagamento da sua assinatura GeevheitBeauty.\n\n"+
 				"Plano: %s\nValor pago: R$ %.2f\nReferência: %s\nAcesso válido até: %s\n\n"+
 				"Você pode consultar este recibo ou gerenciar/cancelar sua assinatura a qualquer momento em Configurações > Assinatura no painel.\n"+
-				"Direito de arrependimento (CDC Art. 49): até 7 dias corridos da contratação.\n\nEquipe BelezaPura",
+				"Direito de arrependimento (CDC Art. 49): até 7 dias corridos da contratação.\n\nEquipe GeevheitBeauty",
 			salonName, planName, amount, reference, periodEnd.Format("02/01/2006"),
 		),
 	})
@@ -134,7 +134,7 @@ func SendRenewalReminder(ctx context.Context, to, salonName, planName string, am
 		Subject: fmt.Sprintf("Aviso de renovação em breve — Plano %s", planName),
 		Text: fmt.Sprintf(
 			"Olá, %s!\n\nSua assinatura do plano %s (R$ %.2f/mês) vence em %s.\n\n"+
-				"Para manter o agendamento online ativo sem interrupções, acesse seu painel para renovar. Caso não deseje continuar, você pode cancelar com 1 clique no painel sem multas.\n\nEquipe BelezaPura",
+				"Para manter o agendamento online ativo sem interrupções, acesse seu painel para renovar. Caso não deseje continuar, você pode cancelar com 1 clique no painel sem multas.\n\nEquipe GeevheitBeauty",
 			salonName, planName, amount, periodEnd.Format("02/01/2006"),
 		),
 	})
@@ -143,10 +143,10 @@ func SendRenewalReminder(ctx context.Context, to, salonName, planName string, am
 func SendPaymentFailed(to, salonName, planName string) {
 	SendAsync(Email{
 		To:      to,
-		Subject: "Atenção: falha no pagamento da assinatura BelezaPura",
+		Subject: "Atenção: falha no pagamento da assinatura GeevheitBeauty",
 		Text: fmt.Sprintf(
 			"Olá, %s!\n\nNão foi possível confirmar o pagamento da sua assinatura do plano %s.\n\n"+
-				"Acesse seu painel em Configurações > Assinatura para regularizar o pagamento e evitar a suspensão temporária dos agendamentos.\n\nEquipe BelezaPura",
+				"Acesse seu painel em Configurações > Assinatura para regularizar o pagamento e evitar a suspensão temporária dos agendamentos.\n\nEquipe GeevheitBeauty",
 			salonName, planName,
 		),
 	})
@@ -159,11 +159,11 @@ func SendSubscriptionCanceled(to, salonName string, accessUntil *time.Time) {
 	}
 	SendAsync(Email{
 		To:      to,
-		Subject: "Confirmação de cancelamento da assinatura — BelezaPura",
+		Subject: "Confirmação de cancelamento da assinatura — GeevheitBeauty",
 		Text: fmt.Sprintf(
-			"Olá, %s!\n\nConfirmamos o cancelamento da sua assinatura BelezaPura sem multas.\n"+
+			"Olá, %s!\n\nConfirmamos o cancelamento da sua assinatura GeevheitBeauty sem multas.\n"+
 				"Seu acesso permanecerá disponível %s.\n"+
-				"Você pode exportar seus dados a qualquer momento em Configurações > Privacidade e Dados (LGPD).\n\nEquipe BelezaPura",
+				"Você pode exportar seus dados a qualquer momento em Configurações > Privacidade e Dados (LGPD).\n\nEquipe GeevheitBeauty",
 			salonName, until,
 		),
 	})
@@ -175,7 +175,7 @@ func SendRefundRequestReceived(to, salonName, protocol string, amount float64) {
 		Subject: fmt.Sprintf("Solicitação de reembolso registrada — Protocolo %s", protocol),
 		Text: fmt.Sprintf(
 			"Olá, %s!\n\nRecebemos sua solicitação de reembolso (Art. 49 do CDC).\n\n"+
-				"Protocolo: %s\nValor de referência: R$ %.2f\nPrazo de análise e estorno: até 5 dias úteis.\n\nEquipe BelezaPura",
+				"Protocolo: %s\nValor de referência: R$ %.2f\nPrazo de análise e estorno: até 5 dias úteis.\n\nEquipe GeevheitBeauty",
 			salonName, protocol, amount,
 		),
 	})
@@ -184,10 +184,10 @@ func SendRefundRequestReceived(to, salonName, protocol string, amount float64) {
 func SendAccountDeleted(to, name string) {
 	SendAsync(Email{
 		To:      to,
-		Subject: "Confirmação de exclusão de conta e dados — BelezaPura (LGPD)",
+		Subject: "Confirmação de exclusão de conta e dados — GeevheitBeauty (LGPD)",
 		Text: fmt.Sprintf(
-			"Olá, %s!\n\nConfirmamos que sua conta e os dados operacionais do seu salão foram excluídos do BelezaPura conforme sua solicitação de autoatendimento (Art. 18 da LGPD).\n"+
-				"Eventuais registros mínimos exigidos por obrigação fiscal ou pelo Marco Civil da Internet serão mantidos apenas pelo prazo legal aplicável, sem uso comercial.\n\nEquipe BelezaPura",
+			"Olá, %s!\n\nConfirmamos que sua conta e os dados operacionais do seu salão foram excluídos do GeevheitBeauty conforme sua solicitação de autoatendimento (Art. 18 da LGPD).\n"+
+				"Eventuais registros mínimos exigidos por obrigação fiscal ou pelo Marco Civil da Internet serão mantidos apenas pelo prazo legal aplicável, sem uso comercial.\n\nEquipe GeevheitBeauty",
 			name,
 		),
 	})
