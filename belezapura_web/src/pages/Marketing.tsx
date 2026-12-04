@@ -5,7 +5,7 @@ import {
   Sparkles, Calendar, Users, Check, ArrowRight, 
   Menu, X, ShieldCheck, Smartphone, TrendingUp, 
   HelpCircle, MessageSquare, DollarSign, 
-  CheckCircle2, ChevronDown, Copy, Play, CheckCheck
+  CheckCircle2, ChevronDown, Copy, Play, CheckCheck, Moon, Sun
 } from "lucide-react";
 import { Button, Badge } from "@/components/ui";
 import { formatCurrency } from "@/utils/formatters";
@@ -165,6 +165,19 @@ export default function Marketing() {
   // FAQ Accordion
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
+  // Tema Claro / Escuro
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return localStorage.getItem("theme") === "dark" || document.documentElement.classList.contains("dark");
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", isDark);
+    localStorage.setItem("theme", isDark ? "dark" : "light");
+  }, [isDark]);
+
+  const toggleTheme = () => setIsDark((prev) => !prev);
+
   // Cálculos do retorno real
   const totalNoShowsMonthly = noShowsPerWeek * 4;
   const prejuizoAtual = totalNoShowsMonthly * ticketMedio;
@@ -179,7 +192,7 @@ export default function Marketing() {
   };
 
   return (
-    <div className="min-h-full bg-[#FDFBF9] text-[#1F1A1C] font-sans selection:bg-rose-200/50 selection:text-[#6E2F3B] antialiased overflow-x-hidden relative">
+    <div className="marketing-page min-h-full w-full max-w-full bg-[#FDFBF9] text-[#1F1A1C] font-sans selection:bg-rose-200/50 selection:text-[#6E2F3B] antialiased overflow-x-clip relative transition-colors duration-300">
       
       {/* Background dinâmico suave, malha de textura e orbes blush/champagne */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
@@ -229,7 +242,16 @@ export default function Marketing() {
           </nav>
 
           {/* Actions */}
-          <div className="hidden sm:flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? "Ativar modo claro" : "Ativar modo escuro"}
+              title={isDark ? "Modo claro" : "Modo escuro"}
+              className="p-2.5 rounded-xl bg-white border border-[#EFE4E6] text-[#5E5054] hover:text-[#9F4356] hover:border-[#D98A98] transition-all cursor-pointer shadow-2xs"
+            >
+              {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+            </button>
             <Button 
               variant="ghost" 
               size="sm" 
@@ -247,14 +269,25 @@ export default function Marketing() {
             </Button>
           </div>
 
-          {/* Mobile hamburger */}
-          <button 
-            className="lg:hidden p-2.5 rounded-xl bg-white border border-[#EFE4E6] text-[#1F1A1C] hover:bg-rose-50/50 cursor-pointer shadow-2xs" 
-            onClick={() => setMobileMenu(v => !v)}
-            aria-label="Menu"
-          >
-            {mobileMenu ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+          {/* Mobile actions: tema + menu */}
+          <div className="flex lg:hidden items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? "Ativar modo claro" : "Ativar modo escuro"}
+              title={isDark ? "Modo claro" : "Modo escuro"}
+              className="sm:hidden p-2.5 rounded-xl bg-white border border-[#EFE4E6] text-[#1F1A1C] hover:bg-rose-50/50 cursor-pointer shadow-2xs"
+            >
+              {isDark ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
+            </button>
+            <button 
+              className="p-2.5 rounded-xl bg-white border border-[#EFE4E6] text-[#1F1A1C] hover:bg-rose-50/50 cursor-pointer shadow-2xs" 
+              onClick={() => setMobileMenu(v => !v)}
+              aria-label="Menu"
+            >
+              {mobileMenu ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
         </div>
 
         {/* Mobile Dropdown */}
@@ -286,29 +319,29 @@ export default function Marketing() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative z-10 pt-14 pb-20 md:pt-20 md:pb-26 max-w-7xl mx-auto px-5">
-        <div className="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+      <section className="relative z-10 pt-10 pb-16 sm:pt-14 sm:pb-20 md:pt-20 md:pb-26 max-w-7xl mx-auto px-4 sm:px-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           
           {/* Hero Left Content */}
-          <div className="lg:col-span-7 flex flex-col items-start animate-fade-up">
+          <div className="lg:col-span-7 min-w-0 w-full flex flex-col items-center text-center lg:items-start lg:text-left animate-fade-up">
             
-            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-rose-50/90 border border-rose-200/70 text-[#9F4356] text-xs md:text-sm font-semibold mb-6 shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 beacon-dot" />
-              <Sparkles className="w-4 h-4 text-[#C86D7D]" />
+            <div className="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-rose-50/90 border border-rose-200/70 text-[#9F4356] text-xs md:text-sm font-semibold mb-6 shadow-2xs max-w-full">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 beacon-dot shrink-0" />
+              <Sparkles className="w-4 h-4 text-[#C86D7D] shrink-0" />
               <span>Seu espaço • Sua agenda 24h • Sinal direto no seu PIX</span>
             </div>
 
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold tracking-tight text-[#1F1A1C] leading-[1.06] mb-6">
+            <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold tracking-tight text-[#1F1A1C] leading-[1.08] mb-5 sm:mb-6">
               Cliente marcou,{" "}
               <span className="brand-text-gradient animate-text-shimmer">pagou o sinal</span>, veio.
             </h1>
 
-            <p className="text-[#5E5054] text-lg sm:text-xl leading-relaxed mb-6 max-w-2xl font-normal">
+            <p className="text-[#5E5054] text-base sm:text-xl leading-relaxed mb-6 max-w-2xl font-normal">
               Transforme o link da sua bio e o seu Google Maps em uma recepção delicada e inteligente 24h. Sua cliente escolhe o procedimento, paga o sinal no Pix direto na sua conta e o horário fica reservado com elegância.
             </p>
 
             {/* Pílulas de Nichos com Efeito Hover Suave */}
-            <div className="flex flex-wrap items-center gap-2 mb-8">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 mb-8 w-full">
               {[
                 "✨ Clínicas de Estética",
                 "💅 Nail Designers & Esmalterias",
@@ -326,24 +359,24 @@ export default function Marketing() {
             </div>
 
             {/* CTAs */}
-            <div className="w-full sm:w-auto flex flex-col sm:flex-row gap-4 mb-8">
+            <div className="w-full max-w-md lg:max-w-none sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3.5 sm:gap-4 mb-8">
               <Button 
                 size="lg" 
                 onClick={() => navigate("/onboarding?planId=studio")} 
-                className="btn-sheen min-h-14 sm:min-h-16 py-3.5 px-6 sm:px-8 bg-gradient-to-r from-[#C86D7D] to-[#B55969] hover:opacity-95 text-white border-0 font-bold text-base sm:text-lg rounded-2xl shadow-xl shadow-rose-300/50 hover-lift justify-center"
+                className="btn-sheen w-full sm:w-auto min-h-14 sm:min-h-16 py-3.5 px-6 sm:px-8 bg-gradient-to-r from-[#C86D7D] to-[#B55969] hover:opacity-95 text-white border-0 font-bold text-base sm:text-lg rounded-2xl shadow-xl shadow-rose-300/50 hover-lift justify-center"
               >
                 Testar {trialDays} dias grátis <ArrowRight className="w-5 h-5 ml-2 text-rose-100" />
               </Button>
               <a 
                 href="#demonstracao"
-                className="inline-flex items-center justify-center min-h-14 sm:min-h-16 py-3.5 px-6 rounded-2xl border border-[#EFE4E6] bg-white/90 hover:bg-rose-50/50 hover:border-rose-200 text-[#1F1A1C] font-semibold text-base transition-all shadow-2xs hover-lift gap-2 text-center"
+                className="inline-flex w-full sm:w-auto items-center justify-center min-h-14 sm:min-h-16 py-3.5 px-6 rounded-2xl border border-[#EFE4E6] bg-white/90 hover:bg-rose-50/50 hover:border-rose-200 text-[#1F1A1C] font-semibold text-base transition-all shadow-2xs hover-lift gap-2 text-center"
               >
                 <Play className="w-4 h-4 text-[#C86D7D] fill-[#C86D7D]" /> Ver como a cliente agenda
               </a>
             </div>
 
             {/* Guarantees */}
-            <div className="flex flex-wrap items-center gap-y-2 gap-x-5 text-xs sm:text-sm text-[#5E5054] font-medium">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-y-2 gap-x-5 text-xs sm:text-sm text-[#5E5054] font-medium">
               <span className="flex items-center gap-1.5 text-[#1F1A1C]">
                 <Check className="w-4 h-4 text-[#C86D7D] stroke-[3]" /> {trialDays} dias sem custo
               </span>
@@ -358,8 +391,8 @@ export default function Marketing() {
           </div>
 
           {/* Hero Right Visual: Demonstrador do Agendamento BelezaPura */}
-          <div className="lg:col-span-5 flex justify-center lg:justify-end animate-fade-up">
-            <div className="w-full max-w-[390px] relative animate-float-gentle">
+          <div className="lg:col-span-5 min-w-0 w-full flex justify-center lg:justify-end animate-fade-up">
+            <div className="w-full max-w-[380px] min-w-0 relative animate-float-gentle">
               
               {/* Badge Flutuante Superior */}
               <div className="absolute -top-4 -left-6 z-20 bg-white/95 border border-rose-200/70 rounded-2xl p-3 shadow-xl shadow-rose-200/30 backdrop-blur-md hidden sm:flex items-center gap-3 animate-float-delay">
@@ -429,12 +462,12 @@ export default function Marketing() {
                     </div>
 
                     {/* Resposta do Salão */}
-                    <div className="flex justify-start">
-                      <div className="max-w-[90%] bg-[#FFF5F7] text-[#1F1A1C] p-3.5 rounded-2xl rounded-tl-xs shadow-2xs border border-rose-200/70 space-y-2.5">
+                    <div className="flex justify-start min-w-0">
+                      <div className="max-w-[90%] min-w-0 bg-[#FFF5F7] text-[#1F1A1C] p-3.5 rounded-2xl rounded-tl-xs shadow-2xs border border-rose-200/70 space-y-2.5">
                         <p className="leading-relaxed">{activeScenario.systemReply}</p>
                         
                         {/* Box do PIX */}
-                        <div className="bg-white p-3 rounded-xl border border-rose-200/80 text-[11px] space-y-2 shadow-2xs">
+                        <div className="bg-white p-3 rounded-xl border border-rose-200/80 text-[11px] space-y-2 shadow-2xs min-w-0 overflow-hidden">
                           <div className="flex items-center justify-between text-[#9F4356] font-bold">
                             <span>Sinal via Pix Copia e Cola</span>
                             <Badge variant="success" className="text-[9px] px-1.5 py-0 bg-rose-50 text-[#9F4356] border-rose-200">PIX Direto</Badge>

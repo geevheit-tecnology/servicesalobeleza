@@ -10,7 +10,6 @@ const SalonDashboard = lazy(() => import("@/pages/SalonDashboard"));
 const SuperAdmin = lazy(() => import("@/pages/SuperAdmin"));
 const Onboarding = lazy(() => import("@/pages/Onboarding"));
 const Login = lazy(() => import("@/pages/Login"));
-const SuperAdminLogin = lazy(() => import("@/pages/SuperAdminLogin"));
 const Terms = lazy(() => import("@/pages/Terms"));
 const Privacy = lazy(() => import("@/pages/Privacy"));
 const Cookies = lazy(() => import("@/pages/Cookies"));
@@ -59,7 +58,6 @@ export default function App() {
           <Route path="/minha-conta/privacidade" element={<AccountPrivacy />} />
           <Route path="/contato" element={<Contact />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/login-admin" element={<SuperAdminLogin />} />
           <Route path="/admin" element={<SalonDashboard />} />
           <Route path="/superadmin" element={<SuperAdmin />} />
           <Route path="/onboarding" element={<Onboarding onFinish={() => {}} />} />

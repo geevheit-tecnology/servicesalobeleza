@@ -5,7 +5,7 @@ const fixture = fs.existsSync(path) ? JSON.parse(fs.readFileSync(path, "utf8")) 
 test.skip(!fixture, "Prepare uma fixture sintética via TestPrepareBrowser.");
 const apiUrl = process.env.E2E_API_URL || "http://127.0.0.1:3051";
 async function login(page: Page, kind: "owner" | "other" | "admin" = "owner") {
- await page.goto(kind === "admin" ? "/login-admin" : "/login");
+ await page.goto("/login");
  await page.locator('input[type="email"]').fill(fixture[kind].email);
  await page.locator('input[type="password"]').fill(fixture[kind].password);
  await page.getByRole("button", { name: /Entrar/ }).click();

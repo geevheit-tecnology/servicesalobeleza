@@ -2501,7 +2501,7 @@ export default function SuperAdmin() {
         fetch(`${apiBase}/api/superadmin/plans`, { headers, cache: "no-store" }),
       ]);
       if (ovRes.status === 401 || ovRes.status === 403) {
-        navigate('/login-admin', { replace: true });
+        navigate('/login', { replace: true });
         return;
       }
       if (ovRes.ok) setOverviewData(await ovRes.json());
@@ -2524,7 +2524,7 @@ export default function SuperAdmin() {
     const role  = localStorage.getItem('role');
 
     if (!token || role !== 'superadmin') {
-      navigate('/login-admin', { replace: true });
+      navigate('/login', { replace: true });
       return;
     }
 
@@ -2536,7 +2536,7 @@ export default function SuperAdmin() {
   }, [navigate]);
 
   if (!localStorage.getItem('token') || localStorage.getItem('role') !== 'superadmin') {
-    return <Navigate to="/login-admin" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   const renderContent = () => {

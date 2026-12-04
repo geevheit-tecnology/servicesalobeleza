@@ -206,13 +206,6 @@ export default function Login() {
             Crie seu salão grátis
           </button>
         </p>
-
-        <p className="text-center text-xs text-muted-foreground mt-4 opacity-60 hover:opacity-100 transition-opacity">
-          É dono da plataforma?{" "}
-          <button onClick={() => navigate("/login-admin")} className="font-medium hover:underline text-primary">
-            Acessar Admin Global
-          </button>
-        </p>
       </div>
     </div>
   );
