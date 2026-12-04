@@ -223,10 +223,7 @@ export default function Marketing() {
           <div className="flex items-center gap-3 cursor-pointer group" onClick={() => navigate("/")}>
             <BrandLogo className="h-10 w-10 rounded-2xl shadow-md shadow-rose-200/60 group-hover:scale-105 transition-transform" />
             <div className="flex flex-col">
-              <div className="flex items-center gap-1.5">
-                <span className="font-serif text-2xl font-bold tracking-tight text-[#1F1A1C]">GeevheitBeauty</span>
-                <span className="brand-badge text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Atelier</span>
-              </div>
+              <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#1F1A1C]">GeevheitBeauty</span>
               <span className="text-[10px] text-[#8C7A7F] font-medium tracking-wider uppercase">Estética, Bronze & Unhas</span>
             </div>
           </div>
