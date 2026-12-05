@@ -82,7 +82,7 @@ export default function AccountPrivacy() {
               <div className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center shadow-sm">
                 <Sparkles className="w-3.5 h-3.5 text-white" />
               </div>
-              <span className="font-serif text-lg font-semibold">GeevheitBeauty</span>
+              <span className="font-serif text-lg font-semibold">LotusControl</span>
             </div>
           </div>
           <Badge variant="outline" className="text-xs">Direitos LGPD • Art. 18</Badge>

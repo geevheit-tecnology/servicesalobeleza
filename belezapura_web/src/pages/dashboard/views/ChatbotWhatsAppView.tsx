@@ -63,7 +63,7 @@ export function ChatbotWhatsAppView() {
       .replace(/\{\{horario\}\}/g, "14:30")
       .replace(/\{\{valor_sinal\}\}/g, "R$ 36,00 (20%)")
       .replace(/\{\{chave_pix\}\}/g, "contato@belezapura.com.br")
-      .replace(/\{\{nome_salao\}\}/g, "Studio GeevheitBeauty")
+      .replace(/\{\{nome_salao\}\}/g, "Studio LotusControl")
       .replace(/\{\{endereco_salao\}\}/g, "Av. Paulista, 1000 - Sala 42")
       .replace(/\{\{slug\}\}/g, "studio-belezapura");
   };
@@ -225,7 +225,7 @@ export function ChatbotWhatsAppView() {
                   <p className="text-xs text-muted-foreground">
                     {usage && usage.limit <= 0
                       ? "Nos planos Essencial e Studio você envia avisos e comprovantes com 1 clique pela agenda (via WhatsApp Web/App, sem custo). No plano Elite você conta com franquia mensal para automação."
-                      : "Entre em contato com o suporte GeevheitBeauty para solicitar a ativação técnica e o pareamento da sua rota de envio."}
+                      : "Entre em contato com o suporte LotusControl para solicitar a ativação técnica e o pareamento da sua rota de envio."}
                   </p>
                 </div>
               )}

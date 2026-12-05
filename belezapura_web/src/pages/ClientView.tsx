@@ -122,7 +122,7 @@ export default function ClientView() {
   // SEO Local Google Maps & Rich Snippets (Schema.org / BeautySalon)
   useEffect(() => {
     if (!salonData) return;
-    document.title = `${salonData.name} · Agendamento Online | GeevheitBeauty`;
+    document.title = `${salonData.name} · Agendamento Online | LotusControl`;
     const addr = salonData.address || {};
     const fullAddr = [addr.street, addr.number, addr.district, addr.city, addr.state].filter(Boolean).join(", ");
     const scriptId = "schema-belezapura-salon";
@@ -1586,7 +1586,7 @@ export default function ClientView() {
             </div>
 
             <div className="flex items-center gap-4">
-              <span>Powered by <strong>GeevheitBeauty</strong></span>
+              <span>Powered by <strong>LotusControl</strong></span>
               <button
                 onClick={handleExitClientPage}
                 className="flex items-center gap-1 text-red-600 dark:text-red-400 hover:underline font-semibold cursor-pointer"

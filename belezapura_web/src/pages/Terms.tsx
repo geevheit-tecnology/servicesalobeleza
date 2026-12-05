@@ -25,10 +25,10 @@ export default function Terms() {
       content: (
         <>
           <p className="text-muted-foreground leading-relaxed">
-            A plataforma <strong>GeevheitBeauty</strong> (desenvolvida e operada por <em>Geevheith Technology</em>) é um software como serviço (SaaS) especializado na gestão operacional, controle de horários, catálogo de serviços e agendamento online inteligente para clínicas de estética, studios de bronzeamento, esmalterias, nail designers, salões de beleza e profissionais autônomas.
+            A plataforma <strong>LotusControl</strong> (desenvolvida e operada por <em>Geevheith Technology</em>) é um software como serviço (SaaS) especializado na gestão operacional, controle de horários, catálogo de serviços e agendamento online inteligente para clínicas de estética, studios de bronzeamento, esmalterias, nail designers, salões de beleza e profissionais autônomas.
           </p>
           <p className="text-muted-foreground leading-relaxed mt-3">
-            O GeevheitBeauty atua como facilitador tecnológico e ponte de comunicação entre os estabelecimentos de beleza (Contratantes/Lojistas) e seus respectivos clientes finais (Usuários Agendadores). O serviço abrange painel administrativo, link público de agendamento personalizado (<code className="text-xs bg-muted px-1.5 py-0.5 rounded text-foreground">/agendar/:slug</code>), gestão de profissionais e regras automáticas de confirmação e lembretes.
+            O LotusControl atua como facilitador tecnológico e ponte de comunicação entre os estabelecimentos de beleza (Contratantes/Lojistas) e seus respectivos clientes finais (Usuários Agendadores). O serviço abrange painel administrativo, link público de agendamento personalizado (<code className="text-xs bg-muted px-1.5 py-0.5 rounded text-foreground">/agendar/:slug</code>), gestão de profissionais e regras automáticas de confirmação e lembretes.
           </p>
         </>
       ),
@@ -60,7 +60,7 @@ export default function Terms() {
       content: (
         <>
           <p className="text-muted-foreground leading-relaxed">
-            O GeevheitBeauty concede a novos estabelecimentos um período de avaliação gratuita (conforme o prazo vigente exibido na oferta do plano no momento do cadastro), sem necessidade de inserção prévia de dados de cartão de crédito.
+            O LotusControl concede a novos estabelecimentos um período de avaliação gratuita (conforme o prazo vigente exibido na oferta do plano no momento do cadastro), sem necessidade de inserção prévia de dados de cartão de crédito.
           </p>
           <div className="bg-muted/40 border border-border/80 rounded-2xl p-4 mt-3 space-y-2">
             <p className="text-foreground text-sm font-medium">Condições do Período de Testes:</p>
@@ -81,7 +81,7 @@ export default function Terms() {
       content: (
         <>
           <p className="text-muted-foreground leading-relaxed">
-            Um dos recursos centrais do GeevheitBeauty é a funcionalidade de <strong>Sinal no Pix</strong>, desenvolvida para resguardar o faturamento e a agenda do profissional contra ausências imprevistas (<em>no-show</em>).
+            Um dos recursos centrais do LotusControl é a funcionalidade de <strong>Sinal no Pix</strong>, desenvolvida para resguardar o faturamento e a agenda do profissional contra ausências imprevistas (<em>no-show</em>).
           </p>
           <div className="border border-indigo-200/50 bg-indigo-50/30 dark:bg-indigo-950/20 rounded-2xl p-4 mt-3 space-y-3">
             <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-semibold text-sm">
@@ -112,14 +112,14 @@ export default function Terms() {
       content: (
         <>
           <p className="text-muted-foreground leading-relaxed">
-            O GeevheitBeauty é estritamente um <strong>provedor de infraestrutura tecnológica e software de gestão</strong>.
+            O LotusControl é estritamente um <strong>provedor de infraestrutura tecnológica e software de gestão</strong>.
           </p>
           <ul className="list-disc pl-5 mt-3 space-y-2 text-muted-foreground">
             <li>
               <strong>Serviços de Beleza e Estética:</strong> A execução técnica, qualidade, segurança física, aplicação de produtos cosméticos, biossegurança e pontualidade dos procedimentos realizados no salão são de responsabilidade exclusiva do estabelecimento prestador e de seus profissionais.
             </li>
             <li>
-              <strong>Transações Financeiras Diretas:</strong> As transações de PIX e pagamentos presenciais ocorrem diretamente entre o cliente final e a conta receptora configurada pelo salão. O GeevheitBeauty não custodia valores e não atua como instituição financeira ou emissora de moeda eletrônica.
+              <strong>Transações Financeiras Diretas:</strong> As transações de PIX e pagamentos presenciais ocorrem diretamente entre o cliente final e a conta receptora configurada pelo salão. O LotusControl não custodia valores e não atua como instituição financeira ou emissora de moeda eletrônica.
             </li>
           </ul>
         </>
@@ -195,7 +195,7 @@ export default function Terms() {
               <div className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center shadow-sm">
                 <Sparkles className="w-3.5 h-3.5 text-white" />
               </div>
-              <span className="font-serif text-lg font-semibold tracking-tight">GeevheitBeauty</span>
+              <span className="font-serif text-lg font-semibold tracking-tight">LotusControl</span>
             </div>
           </div>
 
@@ -216,7 +216,7 @@ export default function Terms() {
             Termos e Condições de Uso
           </h1>
           <p className="text-muted-foreground text-base md:text-lg max-w-3xl leading-relaxed">
-            Bem-vindo ao <strong>GeevheitBeauty</strong>. Estes termos detalham os direitos, responsabilidades e normas de convivência comercial entre nossa plataforma, os estabelecimentos cadastrados e seus clientes finais.
+            Bem-vindo ao <strong>LotusControl</strong>. Estes termos detalham os direitos, responsabilidades e normas de convivência comercial entre nossa plataforma, os estabelecimentos cadastrados e seus clientes finais.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
             <span>Última atualização: Outubro de 2026</span>

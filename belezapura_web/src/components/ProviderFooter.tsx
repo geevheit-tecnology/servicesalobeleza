@@ -14,7 +14,7 @@ export function ProviderFooter() {
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <BrandLogo className="h-7 w-7 rounded-lg" />
-            <span className="font-serif text-base font-semibold text-foreground">GeevheitBeauty</span>
+            <span className="font-serif text-base font-semibold text-foreground">LotusControl</span>
           </div>
 
           <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-medium">
@@ -40,7 +40,7 @@ export function ProviderFooter() {
         </div>
 
         <div className="border-t border-border/70 pt-4 text-center md:text-left flex flex-col md:flex-row items-center justify-between gap-2 leading-relaxed">
-          <div>© 2026 GeevheitBeauty. Todos os direitos reservados.</div>
+          <div>© 2026 LotusControl. Todos os direitos reservados.</div>
         </div>
       </div>
     </footer>

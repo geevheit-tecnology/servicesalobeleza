@@ -463,7 +463,7 @@ func GetSettings(c *gin.Context) {
 	if err := db.DB.First(&settings).Error; err != nil {
 		// create defaults
 		settings = db.SystemSettings{
-			PlatformName: "GeevheitBeauty",
+			PlatformName: "LotusControl",
 			Domain:       "servicesalobeleza.vercel.app",
 			SupportEmail: "geevheittecnology@gmail.com",
 			TrialDays:    14,
@@ -494,7 +494,7 @@ func UpdateSettings(c *gin.Context) {
 	var settings db.SystemSettings
 	if err := db.DB.First(&settings).Error; err != nil {
 		settings = db.SystemSettings{
-			PlatformName: "GeevheitBeauty",
+			PlatformName: "LotusControl",
 			Domain:       "servicesalobeleza.vercel.app",
 			SupportEmail: "geevheittecnology@gmail.com",
 			TrialDays:    14,

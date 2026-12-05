@@ -130,7 +130,7 @@ export default function SalonDashboard() {
         amount: Number(data.amount || 0),
         pixCode: data.pixCode || "",
         pixKey: data.pixKey || "",
-        pixName: data.pixName || "GeevheitBeauty",
+        pixName: data.pixName || "LotusControl",
         message: data.message || "Solicitação registrada! Realize o pagamento via Pix para ativar seu plano.",
       });
     } catch (err: any) {
@@ -245,7 +245,7 @@ export default function SalonDashboard() {
           <div className="flex items-center gap-2">
             <BrandLogo className="w-7 h-7 rounded-lg" />
             <div className="flex flex-col">
-              <span className="font-bold text-sm leading-tight">Geevheit<span className="text-primary">Beauty</span></span>
+              <span className="font-bold text-sm leading-tight">Lotus<span className="text-primary">Control</span></span>
               <span className="text-[10px] text-primary font-semibold">{planName}</span>
             </div>
           </div>
@@ -311,7 +311,7 @@ export default function SalonDashboard() {
             <div className="flex items-center gap-2">
               <BrandLogo className="w-7 h-7 rounded-lg" />
               <div className="flex flex-col">
-                <span className="font-bold text-sm leading-tight">Geevheit<span className="text-primary">Beauty</span></span>
+                <span className="font-bold text-sm leading-tight">Lotus<span className="text-primary">Control</span></span>
                 <span className="text-[10px] text-primary font-semibold">{planName}</span>
               </div>
             </div>

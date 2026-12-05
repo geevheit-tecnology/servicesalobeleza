@@ -111,7 +111,7 @@ function OverviewView({ overviewData, salonsData, plansData, onNavigate, onRefre
               Sincronizado com Supabase em Tempo Real
             </div>
             <h1 className="font-serif text-2xl sm:text-3xl font-bold text-foreground">
-              Centro de Comando • GeevheitBeauty SaaS
+              Centro de Comando • LotusControl SaaS
             </h1>
             <p className="text-muted-foreground text-xs sm:text-sm max-w-2xl">
               Qualquer alteração em planos, preços, trials ou status de salões é gravada diretamente no banco de dados e refletida em todos os aparelhos imediatamente.
@@ -1959,7 +1959,7 @@ function UsuariosView() {
 
 function ConfiguracoesAdminView({ onSettingsChanged }: { onSettingsChanged?: () => void }) {
   const [platformData, setPlatformData] = useState({
-    platformName: "GeevheitBeauty",
+    platformName: "LotusControl",
     domain: "servicesalobeleza.vercel.app",
     supportEmail: "geevheittecnology@gmail.com",
     pixKey: "",
@@ -1991,11 +1991,11 @@ function ConfiguracoesAdminView({ onSettingsChanged }: { onSettingsChanged?: () 
       .then(res => res.json())
       .then(data => {
         setPlatformData({
-          platformName: data.platformName || "GeevheitBeauty",
+          platformName: data.platformName || "LotusControl",
           domain: data.domain || "servicesalobeleza.vercel.app",
           supportEmail: data.supportEmail || "geevheittecnology@gmail.com",
           pixKey: data.pixKey || "",
-          pixName: data.pixName || data.platformName || "GeevheitBeauty",
+          pixName: data.pixName || data.platformName || "LotusControl",
         });
         setTrialData(prev => ({
           ...prev,
@@ -2620,7 +2620,7 @@ export default function SuperAdmin() {
           <div className="flex items-center gap-2.5">
             <BrandLogo className="w-8 h-8 rounded-xl" />
             <div>
-              <div className="text-foreground font-serif text-sm font-bold">GeevheitBeauty</div>
+              <div className="text-foreground font-serif text-sm font-bold">LotusControl</div>
               <div className="text-primary text-[11px] font-semibold">Centro de Controle</div>
             </div>
           </div>
@@ -2665,7 +2665,7 @@ export default function SuperAdmin() {
         <div className="h-16 flex items-center gap-2.5 px-5 border-b border-border">
           <BrandLogo className="w-9 h-9 rounded-xl" />
           <div>
-            <div className="text-foreground font-serif text-base font-bold leading-tight">GeevheitBeauty</div>
+            <div className="text-foreground font-serif text-base font-bold leading-tight">LotusControl</div>
             <div className="text-primary text-[11px] font-semibold">Centro de Controle</div>
           </div>
         </div>

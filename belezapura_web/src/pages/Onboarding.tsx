@@ -406,7 +406,7 @@ export default function Onboarding({ onFinish: _onFinish }: { onFinish: () => vo
               <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center">
                 <Sparkles className="w-3.5 h-3.5 text-white" />
               </div>
-              <span className="font-serif font-bold text-sm text-foreground">GeevheitBeauty</span>
+              <span className="font-serif font-bold text-sm text-foreground">LotusControl</span>
             </button>
             <div className="flex items-center gap-3">
               <button
@@ -1002,7 +1002,7 @@ export default function Onboarding({ onFinish: _onFinish }: { onFinish: () => vo
                     <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="text-primary font-semibold underline hover:opacity-80">
                       Política de Privacidade (LGPD)
                     </a>{" "}
-                    da plataforma GeevheitBeauty.
+                    da plataforma LotusControl.
                   </span>
                 </label>
                 {paymentError && <p role="alert" className="text-red-600">{paymentError}</p>}

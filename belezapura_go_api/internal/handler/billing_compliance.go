@@ -267,7 +267,7 @@ func GetPaymentReceipt(c *gin.Context) {
 	var settings db.SystemSettings
 	_ = db.DB.First(&settings).Error
 
-	planName := "Plano GeevheitBeauty"
+	planName := "Plano LotusControl"
 	if sub.Plan != nil {
 		planName = sub.Plan.Name
 	}

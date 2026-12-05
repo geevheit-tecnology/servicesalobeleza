@@ -42,7 +42,7 @@ class _BelezaPuraAppState extends State<BelezaPuraApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'GeevheitBeauty',
+    title: 'LotusControl',
     navigatorKey: navigator,
     theme: AppTheme.lightTheme,
     debugShowCheckedModeBanner: false,
@@ -108,7 +108,7 @@ class _EntryPageState extends State<EntryPage> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'GeevheitBeauty',
+                  'LotusControl',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineLarge,
                 ),
@@ -299,7 +299,7 @@ class _WorkspacePageState extends State<WorkspacePage> {
         child: Column(
           children: [
             ListTile(
-              title: const Text('GeevheitBeauty'),
+              title: const Text('LotusControl'),
               subtitle: Text(widget.api.user?['name']?.toString() ?? ''),
             ),
             Expanded(

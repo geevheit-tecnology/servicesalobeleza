@@ -113,7 +113,7 @@ export default function Login() {
             <BrandLogo className="w-14 h-14 rounded-2xl shadow-lg" />
           </div>
           <h1 className="font-bold text-3xl tracking-tight text-foreground">
-            Geevheit<span className="text-primary">Beauty</span>
+            Lotus<span className="text-primary">Control</span>
           </h1>
           <p className="text-muted-foreground mt-1.5 text-center text-sm">
             Acesse o painel do seu salão ou clínica

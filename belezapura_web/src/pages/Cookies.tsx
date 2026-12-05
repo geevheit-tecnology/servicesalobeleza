@@ -27,7 +27,7 @@ export default function Cookies() {
               <div className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center shadow-sm">
                 <Sparkles className="w-3.5 h-3.5 text-white" />
               </div>
-              <span className="font-serif text-lg font-semibold tracking-tight">GeevheitBeauty</span>
+              <span className="font-serif text-lg font-semibold tracking-tight">LotusControl</span>
             </div>
           </div>
 
@@ -46,7 +46,7 @@ export default function Cookies() {
             Política de Cookies e Armazenamento Local
           </h1>
           <p className="text-muted-foreground text-base md:text-lg max-w-3xl leading-relaxed">
-            Esta política explica o que são cookies e tecnologias equivalentes (<code className="text-xs bg-muted px-1.5 py-0.5 rounded">localStorage</code>), quais categorias utilizamos no <strong>GeevheitBeauty</strong> (operado por <strong>Geevheith Software Solutions</strong>, São Paulo - SP) e como você pode gerenciar seu consentimento a qualquer momento.
+            Esta política explica o que são cookies e tecnologias equivalentes (<code className="text-xs bg-muted px-1.5 py-0.5 rounded">localStorage</code>), quais categorias utilizamos no <strong>LotusControl</strong> (operado por <strong>Geevheith Software Solutions</strong>, São Paulo - SP) e como você pode gerenciar seu consentimento a qualquer momento.
           </p>
         </div>
 

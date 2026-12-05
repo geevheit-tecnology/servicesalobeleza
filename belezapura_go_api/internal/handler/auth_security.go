@@ -226,7 +226,7 @@ func SetupMFA(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Erro ao salvar configuração 2FA."})
 		return
 	}
-	otpURI := security.BuildOTPAuthURI("GeevheitBeauty", user.Email, secret)
+	otpURI := security.BuildOTPAuthURI("LotusControl", user.Email, secret)
 	c.JSON(http.StatusOK, gin.H{
 		"secret":     secret,
 		"otpauthUri": otpURI,
