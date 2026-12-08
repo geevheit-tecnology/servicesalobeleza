@@ -2,12 +2,13 @@ import { useState, useEffect, useMemo } from "react";
 import { useNavigate, Navigate } from "react-router-dom";
 import {
   LayoutDashboard, Calendar, Users, Clock,
-  Menu, X, Bell, ChevronDown,
+  Menu, X, ChevronDown,
   Building2, Check,
   LogOut, Lock, Crown, Bot, RotateCcw, Zap
 } from "lucide-react";
 import { Button, Badge, Avatar } from "@/components/ui";
 import { BrandLogo } from "@/components/BrandLogo";
+import { NotificationBell, type AppNotification } from "@/components/NotificationBell";
 
 import { NAV, DashboardView, AgendaView, AppointmentsView, ClientsView, FinanceiroView, ComissoesView, AvaliacoesView, PaginaSalaoView, ServicosView, ProfissionaisView, HorariosView, RelatoriosView, ConfiguracoesView, NovoAgendamentoModal, EstoqueView, ChatbotWhatsAppView, RadarRetornoView, PreenchimentoRelampagoView } from './dashboard/views';
 
@@ -25,6 +26,7 @@ export default function SalonDashboard() {
 
   const [returnRadarEnabled, setReturnRadarEnabled] = useState<boolean>(false);
   const [flashFillEnabled, setFlashFillEnabled] = useState<boolean>(false);
+  const [salonNotifications, setSalonNotifications] = useState<AppNotification[]>([]);
 
   const allowedNav = useMemo(() => {
     const extra: any[] = [];
@@ -145,6 +147,72 @@ export default function SalonDashboard() {
       setActiveSection(allowedNav[0]?.id || 'dashboard');
     }
   }, [allowedNav, activeSection]);
+
+  useEffect(() => {
+    if (!token) return;
+    const apiBase = import.meta.env.VITE_API_URL || "http://localhost:3050";
+    const headers = { Authorization: `Bearer ${token}` };
+
+    const loadNotifications = () => {
+      Promise.all([
+        fetch(`${apiBase}/api/appointments`, { headers }).then(r => r.ok ? r.json() : []).catch(() => []),
+        fetch(`${apiBase}/api/salon/products`, { headers }).then(r => r.ok ? r.json() : []).catch(() => []),
+      ]).then(([appts, products]) => {
+        const items: AppNotification[] = [];
+        if (Array.isArray(appts)) {
+          appts
+            .filter((a: any) => a.status === "waiting")
+            .slice(0, 8)
+            .forEach((a: any) => {
+              items.push({
+                id: `appt-${a.id}`,
+                title: "Novo agendamento aguardando confirmação",
+                description: `${a.client?.name || "Cliente"} · ${a.service?.name || "Serviço"}`,
+                time: a.date ? new Date(a.date).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : undefined,
+                tone: "danger",
+                onClick: () => setActiveSection("agendamentos"),
+              });
+            });
+        }
+        if (Array.isArray(products)) {
+          products
+            .filter((p: any) => Number(p.qtde) <= Number(p.min))
+            .slice(0, 5)
+            .forEach((p: any) => {
+              items.push({
+                id: `stock-${p.id}-${p.qtde}`,
+                title: `Estoque baixo: ${p.nome}`,
+                description: `Restam ${p.qtde} unidade(s) (mínimo ${p.min}).`,
+                tone: "warning",
+                onClick: () => setActiveSection("estoque"),
+              });
+            });
+        }
+        if (trialExpired) {
+          items.push({
+            id: "trial-expired",
+            title: "Período de teste encerrado",
+            description: "Escolha um plano para reativar novos agendamentos.",
+            tone: "danger",
+            onClick: () => setShowUpgradeModal(true),
+          });
+        } else if (isTrial && daysRemaining <= 5) {
+          items.push({
+            id: `trial-expiring-${daysRemaining}`,
+            title: `Seu teste grátis vence em ${daysRemaining} dia(s)`,
+            description: "Toque para conhecer os planos e manter sua agenda ativa.",
+            tone: "warning",
+            onClick: () => setShowUpgradeModal(true),
+          });
+        }
+        setSalonNotifications(items);
+      });
+    };
+
+    loadNotifications();
+    window.addEventListener("belezapura:appointments-updated", loadNotifications);
+    return () => window.removeEventListener("belezapura:appointments-updated", loadNotifications);
+  }, [token, trialExpired, isTrial, daysRemaining]);
 
   const [availablePlans, setAvailablePlans] = useState<any[]>([]);
   useEffect(() => { fetch(`${import.meta.env.VITE_API_URL || "http://localhost:3050"}/api/public/plans`).then(res => { if (!res.ok) throw new Error("Falha ao carregar planos."); return res.json(); }).then(setAvailablePlans).catch(error => setUpgradeError(error.message)); }, []);
@@ -431,10 +499,10 @@ export default function SalonDashboard() {
                 <option>Meu salão</option>
               </select>
             </div>
-            <button className="p-2 rounded-lg hover:bg-muted relative">
-              <Bell className="w-4 h-4 text-muted-foreground" />
-              <div className="absolute top-1.5 right-1.5 w-2 h-2 bg-primary rounded-full" />
-            </button>
+            <NotificationBell
+              notifications={salonNotifications}
+              storageKey="lotuscontrol_salon_read_notifications"
+            />
             <Avatar name={userName.split(' (')[0]} size="sm" />
             <button
               onClick={() => {

@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, Navigate } from "react-router-dom";
 import {
   LayoutDashboard, Store, Building2, CreditCard, Package, Users,
-  Settings, TrendingUp, ArrowUpRight, ArrowDownRight, Bell, MoreHorizontal,
+  Settings, TrendingUp, ArrowUpRight, ArrowDownRight, MoreHorizontal,
   CheckCircle, AlertCircle, XCircle, Clock, Sparkles, Plus, Search, LogOut,
   X, Moon, Sun, Megaphone, Shield, Download, Menu, Trash2
 } from "lucide-react";
@@ -12,6 +12,7 @@ import {
 } from "recharts";
 import { Button, Badge, Avatar } from "@/components/ui";
 import { BrandLogo } from "@/components/BrandLogo";
+import { NotificationBell, type AppNotification } from "@/components/NotificationBell";
 
 const NAV = [
   { id: "overview", label: "Visão geral", icon: LayoutDashboard },
@@ -2538,6 +2539,7 @@ export default function SuperAdmin() {
   const [overviewData, setOverviewData] = useState<any>(null);
   const [salonsData, setSalonsData] = useState<any[]>([]);
   const [plansData, setPlansData] = useState<any[]>([]);
+  const [adminNotifications, setAdminNotifications] = useState<AppNotification[]>([]);
   const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
   const [adminName, setAdminName] = useState("Administrador");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -2571,7 +2573,22 @@ export default function SuperAdmin() {
       if (ovRes.ok) setOverviewData(await ovRes.json());
       if (salRes.ok) {
         const sData = await salRes.json();
-        setSalonsData(Array.isArray(sData) ? sData : []);
+        const list = Array.isArray(sData) ? sData : [];
+        setSalonsData(list);
+        const alerts: AppNotification[] = [];
+        list.forEach((s: any) => {
+          const st = String(s.status || "").toUpperCase();
+          if (st === "LATE" || st === "EXPIRED") {
+            alerts.push({
+              id: `salon-late-${s.id}-${st}`,
+              title: `Assinatura ${st === "LATE" ? "em atraso" : "expirada"}: ${s.name}`,
+              description: `Plano ${s.plan || "atual"} · Responsável: ${s.owner || "—"}`,
+              tone: "danger",
+              onClick: () => setActiveSection("saloes"),
+            });
+          }
+        });
+        setAdminNotifications(alerts);
       }
       if (plRes.ok) {
         const pData = await plRes.json();
@@ -2745,10 +2762,10 @@ export default function SuperAdmin() {
             <button onClick={toggleDarkMode} className="p-2 rounded-lg hover:bg-muted text-muted-foreground transition-colors" title={isDark ? "Modo Claro" : "Modo Escuro"}>
               {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
-            <button className="p-2 rounded-lg hover:bg-muted relative">
-              <Bell className="w-4 h-4 text-muted-foreground" />
-              <div className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" />
-            </button>
+            <NotificationBell
+              notifications={adminNotifications}
+              storageKey="lotuscontrol_admin_read_notifications"
+            />
             <Avatar name={adminName} size="sm" />
             <button 
               onClick={() => {
