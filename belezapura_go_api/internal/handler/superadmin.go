@@ -691,7 +691,7 @@ func UpdateSubscriptionStatus(c *gin.Context) {
 				return bookingError{400, "Informe a referência bancária do pagamento (mínimo 6 caracteres)."}
 			}
 			targetPlanID := sub.PlanID
-			expectedPrice := sub.Price
+			var expectedPrice float64
 			if sub.PendingPlanID != nil && *sub.PendingPlanID != "" {
 				targetPlanID = *sub.PendingPlanID
 			}
@@ -1031,7 +1031,7 @@ func defaultTierFeatures(p db.Plan) []string {
 			"Suporte prioritário VIP",
 		}
 	case "Intermediário / Equipe":
-		proLabel := "Até 5 profissionais na equipe"
+		var proLabel string
 		if p.MaxProfessionals > 0 {
 			proLabel = fmt.Sprintf("Até %d profissionais na equipe", p.MaxProfessionals)
 		} else {
