@@ -1155,8 +1155,8 @@ function PlanosView({ onPlansChanged }: { onPlansChanged?: () => void }) {
     if (busy) return;
     const numericPrice = Number(String(form.price).replace(",", "."));
     const numericPros = Number(form.maxProfessionals);
-    if (!form.name.trim() || isNaN(numericPrice) || numericPrice <= 0 || isNaN(numericPros) || numericPros < 0) {
-      setError("Informe um nome válido, preço maior que zero e limite de profissionais (0 para ilimitado).");
+    if (!form.name.trim() || isNaN(numericPrice) || numericPrice < 0 || isNaN(numericPros) || numericPros < 0) {
+      setError("Informe um nome válido, preço maior ou igual a zero (0 = Sob consulta) e limite de profissionais (0 para ilimitado).");
       return;
     }
     setBusy(true);
@@ -1373,13 +1373,13 @@ function PlanosView({ onPlansChanged }: { onPlansChanged?: () => void }) {
           </label>
 
           <label className="text-xs font-medium text-muted-foreground">
-            Preço mensal (R$)
+            Preço mensal (R$ · 0 = Sob consulta)
             <input
               required
               type="number"
-              min="0.01"
+              min="0"
               step="0.01"
-              placeholder="Ex: 119.90"
+              placeholder="Ex: 119.90 ou 0"
               value={form.price}
               onChange={e => setForm({ ...form, price: e.target.value })}
               className="block w-full border border-border rounded-lg p-2.5 mt-1 bg-background text-sm text-foreground outline-none focus:border-primary"

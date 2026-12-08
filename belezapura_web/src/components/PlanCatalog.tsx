@@ -199,10 +199,18 @@ export function PlanCatalog({ onTrialDaysLoaded }: { onTrialDaysLoaded?: (days: 
 
                 <div className="mb-6 pb-6 border-b border-[#EFE4E6]">
                   <div className="flex items-baseline gap-1">
-                    <span className="font-serif text-4xl sm:text-5xl font-extrabold tracking-tight text-[#1F1A1C]">
-                      {Number(p.price).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
-                    </span>
-                    <span className="text-sm text-[#6E6266]">/mês</span>
+                    {Number(p.price) === 0 ? (
+                      <span className="font-serif text-3xl sm:text-4xl font-extrabold tracking-tight text-[#1F1A1C]">
+                        Sob consulta
+                      </span>
+                    ) : (
+                      <>
+                        <span className="font-serif text-4xl sm:text-5xl font-extrabold tracking-tight text-[#1F1A1C]">
+                          {Number(p.price).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                        </span>
+                        <span className="text-sm text-[#6E6266]">/mês</span>
+                      </>
+                    )}
                   </div>
                   <span className="text-[11px] block mt-1.5 font-semibold text-[#9F4356]">
                     🎁 {trialDays} dias de teste grátis

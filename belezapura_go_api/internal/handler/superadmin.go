@@ -1164,7 +1164,7 @@ func CreatePlan(c *gin.Context) {
 		return
 	}
 
-	if strings.TrimSpace(req.Name) == "" || req.Price <= 0 || req.MaxProfessionals < 0 {
+	if strings.TrimSpace(req.Name) == "" || req.Price < 0 || req.MaxProfessionals < 0 {
 		c.JSON(400, gin.H{"error": "Nome, preço e limite do plano inválidos."})
 		return
 	}
@@ -1218,7 +1218,7 @@ func UpdatePlan(c *gin.Context) {
 		return
 	}
 
-	if strings.TrimSpace(req.Name) == "" || req.Price <= 0 || req.MaxProfessionals < 0 {
+	if strings.TrimSpace(req.Name) == "" || req.Price < 0 || req.MaxProfessionals < 0 {
 		c.JSON(400, gin.H{"error": "Nome, preço e limite do plano inválidos."})
 		return
 	}
