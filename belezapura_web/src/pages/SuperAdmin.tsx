@@ -5,7 +5,7 @@ import {
   LayoutDashboard, Store, Building2, CreditCard, Package, Users,
   Settings, TrendingUp, ArrowUpRight, ArrowDownRight, Bell, MoreHorizontal,
   CheckCircle, AlertCircle, XCircle, Clock, Sparkles, Plus, Search, LogOut,
-  X, Moon, Sun, Megaphone, Shield, Download, Menu
+  X, Moon, Sun, Megaphone, Shield, Download, Menu, Trash2
 } from "lucide-react";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
@@ -346,12 +346,20 @@ function SaloesView({ salonsData, plansData, onRefresh }: { salonsData: any; pla
       if (res.ok) onRefresh();
       else alert("Não foi possível desbloquear o salão.");
     } else if (action === 'delete') {
-      if (window.confirm(`Tem certeza que deseja excluir permanentemente o salão ${salon.name}?`)) {
-        await fetch(`${API_BASE}/api/superadmin/salons/${salon.id}`, {
+      if (window.confirm(`Tem certeza que deseja excluir permanentemente o salão ${salon.name}? Todos os dados vinculados serão removidos do banco.`)) {
+        const res = await fetch(`${API_BASE}/api/superadmin/salons/${salon.id}`, {
           method: 'DELETE',
           headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
         });
-        onRefresh();
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          alert(errData.error || "Não foi possível excluir o salão.");
+          return;
+        }
+        setDrawerInfo(null);
+        await onRefresh();
+        setToastMsg(`Salão "${salon.name}" excluído permanentemente!`);
+        setTimeout(() => setToastMsg(null), 4000);
       }
     } else if (action === 'edit') {
       setEditSalonForm({
@@ -523,8 +531,20 @@ function SaloesView({ salonsData, plansData, onRefresh }: { salonsData: any; pla
                 <td className="px-4 py-3 text-sm font-medium">{s.appointments?.toLocaleString("pt-BR")}</td>
                 <td className="px-4 py-3 text-sm text-muted-foreground">{s.lastAccess}</td>
                 <td className="px-4 py-3 relative">
-                  <button onClick={() => setOpenMenu(openMenu === s.name ? null : s.name)} className="p-1.5 rounded-lg hover:bg-muted"><MoreHorizontal className="w-4 h-4 text-muted-foreground" /></button>
-                  {openMenu === s.name && (
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => handleAction(s, 'delete')}
+                      title="Excluir salão permanentemente"
+                      aria-label={`Excluir ${s.name}`}
+                      className="p-1.5 rounded-lg hover:bg-red-500/10 text-red-600 transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                    <button onClick={() => setOpenMenu(openMenu === (s.id || s.name) ? null : (s.id || s.name))} className="p-1.5 rounded-lg hover:bg-muted cursor-pointer">
+                      <MoreHorizontal className="w-4 h-4 text-muted-foreground" />
+                    </button>
+                  </div>
+                  {openMenu === (s.id || s.name) && (
                     <div className="absolute right-8 top-10 w-44 bg-card border border-border rounded-xl shadow-lg py-1 z-50 text-left">
                       <button onClick={() => handleAction(s, 'history')} className="w-full text-left px-4 py-2 text-xs hover:bg-muted text-foreground">Ver histórico</button>
                       <button onClick={() => handleAction(s, 'edit')} className="w-full text-left px-4 py-2 text-xs hover:bg-muted text-foreground">Editar dados / Plano / WhatsApp</button>
@@ -738,6 +758,14 @@ function SaloesView({ salonsData, plansData, onRefresh }: { salonsData: any; pla
                   </div>
                   <Button className="w-full mt-4" onClick={handleSaveSalonEdit} disabled={savingSalon}>
                     {savingSalon ? "Salvando..." : "Salvar Alterações"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full mt-2 border-red-300 text-red-600 hover:bg-red-500/10"
+                    onClick={() => handleAction({ id: editSalonForm.id, name: editSalonForm.name }, 'delete')}
+                  >
+                    <Trash2 className="w-4 h-4 mr-1.5" /> Excluir salão permanentemente
                   </Button>
                 </div>
               )}

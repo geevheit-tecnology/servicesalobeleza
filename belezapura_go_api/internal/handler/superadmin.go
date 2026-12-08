@@ -392,16 +392,50 @@ func DeleteSalon(c *gin.Context) {
 	}
 
 	var salon db.Salon
-	if err := db.DB.First(&salon, "id = ?", id).Error; err != nil {
+	if err := db.DB.Unscoped().First(&salon, "id = ?", id).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Salão não encontrado."})
 		return
 	}
 
-	db.DB.Model(&db.Subscription{}).Where("salon_id = ?", salon.ID).Update("status", "CANCELED")
-	db.DB.Delete(&salon)
+	err := db.DB.Transaction(func(tx *gorm.DB) error {
+		tablesBySalon := []string{
+			"shop_look_items",
+			"return_radar_dispatches",
+			"return_radar_configs",
+			"flash_fill_offers",
+			"waitlist_entries",
+			"appointments",
+			"products",
+			"services",
+			"professionals",
+			"clients",
+			"consent_records",
+			"refund_requests",
+			"subscriptions",
+		}
+		for _, tbl := range tablesBySalon {
+			if err := tx.Exec("DELETE FROM "+tbl+" WHERE salon_id = ?", salon.ID).Error; err != nil {
+				return err
+			}
+		}
+		if err := tx.Exec("DELETE FROM whatsapp_usages WHERE salon_id = ?", salon.ID).Error; err != nil {
+			return err
+		}
+		if err := tx.Exec("DELETE FROM password_reset_tokens WHERE user_id IN (SELECT id FROM users WHERE salon_id = ? AND role <> 'superadmin')", salon.ID).Error; err != nil {
+			return err
+		}
+		if err := tx.Unscoped().Where("salon_id = ? AND role <> ?", salon.ID, "superadmin").Delete(&db.User{}).Error; err != nil {
+			return err
+		}
+		return tx.Unscoped().Delete(&salon).Error
+	})
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Erro ao excluir salão do banco de dados."})
+		return
+	}
 
-	writeAuditLog(c, "DELETE_SALON", salon.Name, "Salão removido pelo superadmin.", "warning")
-	c.JSON(http.StatusOK, gin.H{"success": true, "message": "Salão removido com sucesso."})
+	writeAuditLog(c, "DELETE_SALON", salon.Name, "Salão excluído permanentemente pelo superadmin.", "warning")
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": "Salão excluído permanentemente com sucesso."})
 }
 
 var trialFeaturePattern = regexp.MustCompile(`(?i)\d+\s*dias\s+de\s+teste\s+gr[áa]tis`)
