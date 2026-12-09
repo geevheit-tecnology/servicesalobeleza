@@ -1,13 +1,10 @@
 package main
 
 import (
-	"belezapura_go_api/internal/db"
 	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/google/uuid"
-	"gorm.io/gorm/logger"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -18,6 +15,11 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/google/uuid"
+	"gorm.io/gorm/logger"
+
+	"belezapura_go_api/internal/db"
 )
 
 type stageResult struct {
@@ -142,7 +144,7 @@ func TestCapacity(t *testing.T) {
 					case 7, 8:
 						method = "POST"
 						path = "/api/salon/products"
-						body = []byte(fmt.Sprintf(`{"nome":"Carga %s","qtde":2,"min":1,"price":10}`, uuid.NewString()))
+						body = fmt.Appendf(nil, `{"nome":"Carga %s","qtde":2,"min":1,"price":10}`, uuid.NewString())
 						write = true
 					}
 					requestStart := time.Now()
