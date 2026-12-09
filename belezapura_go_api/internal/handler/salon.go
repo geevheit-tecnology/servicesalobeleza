@@ -446,3 +446,108 @@ func DeleteSalonClient(c *gin.Context) {
 	db.DB.Save(&client)
 	c.JSON(http.StatusOK, gin.H{"message": "Cliente excluído com sucesso."})
 }
+
+// POST /api/salon/clients/import — importação em lote via planilha CSV
+func ImportSalonClients(c *gin.Context) {
+	salonID := c.GetString("salonId")
+	var body struct {
+		Clients []struct {
+			Name  string `json:"name"`
+			Phone string `json:"phone"`
+			Tags  string `json:"tags"`
+		} `json:"clients"`
+	}
+	if err := c.ShouldBindJSON(&body); err != nil || len(body.Clients) == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Envie uma lista válida de clientes para importar."})
+		return
+	}
+	if len(body.Clients) > 500 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Importe no máximo 500 clientes por planilha."})
+		return
+	}
+
+	digitsOnly := func(s string) string {
+		var b strings.Builder
+		for _, r := range s {
+			if r >= '0' && r <= '9' {
+				b.WriteRune(r)
+			}
+		}
+		return b.String()
+	}
+
+	var existing []db.Client
+	_ = db.DB.Where("salon_id = ? AND status <> ?", salonID, "deleted").Find(&existing).Error
+	seenPhone := make(map[string]bool, len(existing))
+	seenName := make(map[string]bool, len(existing))
+	for _, cl := range existing {
+		seenName[strings.ToLower(strings.TrimSpace(cl.Name))] = true
+		if cl.Phone != nil {
+			if d := digitsOnly(*cl.Phone); len(d) >= 8 {
+				seenPhone[d] = true
+			}
+		}
+	}
+
+	imported := 0
+	skipped := 0
+	err := db.DB.Transaction(func(tx *gorm.DB) error {
+		for _, row := range body.Clients {
+			name := strings.TrimSpace(row.Name)
+			if name == "" {
+				skipped++
+				continue
+			}
+			if len(name) > 120 {
+				name = name[:120]
+			}
+			phone := strings.TrimSpace(row.Phone)
+			if len(phone) > 30 {
+				phone = phone[:30]
+			}
+			tags := strings.TrimSpace(row.Tags)
+			if len(tags) > 200 {
+				tags = tags[:200]
+			}
+
+			normName := strings.ToLower(name)
+			normPhone := digitsOnly(phone)
+			if (len(normPhone) >= 8 && seenPhone[normPhone]) || (len(normPhone) < 8 && seenName[normName]) {
+				skipped++
+				continue
+			}
+
+			var phonePtr *string
+			if phone != "" {
+				p := phone
+				phonePtr = &p
+			}
+			cl := db.Client{
+				SalonID: salonID,
+				Name:    name,
+				Phone:   phonePtr,
+				Tags:    tags,
+				Status:  "active",
+			}
+			if err := tx.Create(&cl).Error; err != nil {
+				return err
+			}
+			seenName[normName] = true
+			if len(normPhone) >= 8 {
+				seenPhone[normPhone] = true
+			}
+			imported++
+		}
+		return nil
+	})
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Erro ao importar clientes da planilha."})
+		return
+	}
+
+	c.JSON(http.StatusCreated, gin.H{
+		"imported": imported,
+		"skipped":  skipped,
+		"total":    len(body.Clients),
+	})
+}

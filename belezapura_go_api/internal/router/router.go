@@ -78,6 +78,7 @@ func New() *gin.Engine {
 		api.POST("/auth/password-reset/confirm", middleware.RateLimiter(10, 15*time.Minute), handler.ConfirmPasswordReset)
 		api.POST("/public/onboarding", middleware.RateLimiter(10, time.Minute), handler.Onboarding)
 		api.GET("/public/salons/:slug", middleware.RateLimiter(120, time.Minute), handler.GetSalonBySlug)
+		api.GET("/public/marketplace", middleware.RateLimiter(120, time.Minute), handler.GetPublicMarketplace)
 		api.POST("/public/appointments", middleware.RateLimiter(30, time.Minute), handler.CreatePublicAppointment)
 		api.GET("/public/availability", middleware.RateLimiter(120, time.Minute), handler.GetAvailability)
 		api.POST("/public/waitlist", middleware.RateLimiter(30, time.Minute), handler.PublicJoinWaitlist)
@@ -127,6 +128,7 @@ func New() *gin.Engine {
 			salon.GET("/salon/whatsapp-usage", handler.GetSalonWhatsAppUsage)
 			salon.GET("/salon/clients", handler.GetSalonClients)
 			salon.POST("/salon/clients", handler.CreateSalonClient)
+			salon.POST("/salon/clients/import", handler.ImportSalonClients)
 			salon.PUT("/salon/clients/:id", handler.UpdateSalonClient)
 			salon.DELETE("/salon/clients/:id", handler.DeleteSalonClient)
 

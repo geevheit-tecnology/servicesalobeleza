@@ -67,10 +67,13 @@ type Salon struct {
 	WhatsAppEnabled      bool `gorm:"column:whatsapp_enabled;not null;default:false" json:"whatsappEnabled"`
 	WhatsAppMonthlyLimit int  `gorm:"column:whatsapp_monthly_limit;not null;default:0" json:"whatsappMonthlyLimit"` // 0 = usa o padrão do plano
 	// Módulos verticais sob demanda / plano superior (desligados por padrão; liberados apenas pelo Super Admin)
-	ShopLookEnabled    bool `gorm:"column:shop_look_enabled;not null;default:false" json:"shopLookEnabled"`
-	ReturnRadarEnabled bool `gorm:"column:return_radar_enabled;not null;default:false" json:"returnRadarEnabled"`
-	FlashFillEnabled   bool `gorm:"column:flash_fill_enabled;not null;default:false" json:"flashFillEnabled"`
-	InstagramAIEnabled bool `gorm:"column:instagram_ai_enabled;not null;default:false" json:"instagramAiEnabled"`
+	ShopLookEnabled    bool     `gorm:"column:shop_look_enabled;not null;default:false" json:"shopLookEnabled"`
+	ReturnRadarEnabled bool     `gorm:"column:return_radar_enabled;not null;default:false" json:"returnRadarEnabled"`
+	FlashFillEnabled   bool     `gorm:"column:flash_fill_enabled;not null;default:false" json:"flashFillEnabled"`
+	InstagramAIEnabled bool     `gorm:"column:instagram_ai_enabled;not null;default:false" json:"instagramAiEnabled"`
+	MarketplaceListed  bool     `gorm:"column:marketplace_listed;not null;default:false" json:"marketplaceListed"`
+	Latitude           *float64 `gorm:"column:latitude" json:"latitude,omitempty"`
+	Longitude          *float64 `gorm:"column:longitude" json:"longitude,omitempty"`
 	ID            string         `gorm:"primaryKey;type:uuid" json:"id"`
 	Slug          string         `gorm:"uniqueIndex;not null" json:"slug"`
 	Name          string         `gorm:"not null" json:"name"`

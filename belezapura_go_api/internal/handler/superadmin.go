@@ -187,6 +187,7 @@ func GetSalons(c *gin.Context) {
 			"returnRadarEnabled":   s.ReturnRadarEnabled,
 			"flashFillEnabled":     s.FlashFillEnabled,
 			"instagramAiEnabled":   s.InstagramAIEnabled,
+			"marketplaceListed":    s.MarketplaceListed,
 		})
 	}
 
@@ -249,6 +250,7 @@ func UpdateSalon(c *gin.Context) {
 		ReturnRadarEnabled   *bool   `json:"returnRadarEnabled"`
 		FlashFillEnabled     *bool   `json:"flashFillEnabled"`
 		InstagramAIEnabled   *bool   `json:"instagramAiEnabled"`
+		MarketplaceListed    *bool   `json:"marketplaceListed"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Dados inválidos."})
@@ -283,6 +285,18 @@ func UpdateSalon(c *gin.Context) {
 		}
 		if body.InstagramAIEnabled != nil {
 			if err := tx.Model(&salon).Update("instagram_ai_enabled", *body.InstagramAIEnabled).Error; err != nil {
+				return err
+			}
+		}
+		if body.MarketplaceListed != nil {
+			updates := map[string]interface{}{"marketplace_listed": *body.MarketplaceListed}
+			if *body.MarketplaceListed && (salon.Latitude == nil || salon.Longitude == nil) {
+				if lat, lon := geocodeSalonAddressBestEffort(salon.Address); lat != nil && lon != nil {
+					updates["latitude"] = *lat
+					updates["longitude"] = *lon
+				}
+			}
+			if err := tx.Model(&salon).Updates(updates).Error; err != nil {
 				return err
 			}
 		}

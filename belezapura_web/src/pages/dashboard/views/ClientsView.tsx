@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Users, Star, X, Plus, Search, Edit3, Trash2, MessageCircle, ChevronRight, XCircle } from "lucide-react";
+import { Users, Star, X, Plus, Search, Edit3, Trash2, MessageCircle, ChevronRight, XCircle, Upload, Download } from "lucide-react";
 import { Button, Badge, Avatar } from "@/components/ui";
 
 export function ClientsView() {
@@ -7,6 +7,83 @@ export function ClientsView() {
   const [selected, setSelected] = useState<any | null>(null);
   const [showCampaign, setShowCampaign] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [showImport, setShowImport] = useState(false);
+  const [importRows, setImportRows] = useState<{ name: string; phone: string; tags: string }[]>([]);
+  const [importStatus, setImportStatus] = useState("");
+  const [importing, setImporting] = useState(false);
+
+  const downloadCsvTemplate = () => {
+    const csv = "\uFEFFNome;Telefone;Tags\nAna Silva;(11) 99999-1111;VIP\nMariana Costa;(11) 98888-2222;Unhas\n";
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "modelo-clientes-lotuscontrol.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCsvFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImportStatus("");
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = String(reader.result || "").replace(/^\uFEFF/, "");
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) {
+        setImportRows([]);
+        setImportStatus("Planilha vazia.");
+        return;
+      }
+      const sep = lines[0].includes(";") ? ";" : ",";
+      const splitRow = (line: string) =>
+        line.split(sep).map(col => col.trim().replace(/^"|"$/g, ""));
+
+      const firstCols = splitRow(lines[0]).map(c => c.toLowerCase());
+      const hasHeader = firstCols.some(c => c.includes("nome") || c.includes("cliente") || c.includes("name"));
+      const nameIdx = Math.max(0, firstCols.findIndex(c => c.includes("nome") || c.includes("cliente") || c.includes("name")));
+      const phoneIdx = firstCols.findIndex(c => c.includes("tel") || c.includes("whats") || c.includes("cel") || c.includes("phone"));
+      const tagsIdx = firstCols.findIndex(c => c.includes("tag") || c.includes("obs") || c.includes("cat"));
+
+      const start = hasHeader ? 1 : 0;
+      const parsed: { name: string; phone: string; tags: string }[] = [];
+      for (let i = start; i < lines.length && parsed.length < 500; i++) {
+        const cols = splitRow(lines[i]);
+        const name = (cols[hasHeader ? nameIdx : 0] || "").trim();
+        if (!name) continue;
+        const phone = (cols[hasHeader && phoneIdx >= 0 ? phoneIdx : 1] || "").trim();
+        const tags = (cols[hasHeader && tagsIdx >= 0 ? tagsIdx : 2] || "").trim();
+        parsed.push({ name, phone, tags });
+      }
+      setImportRows(parsed);
+      if (parsed.length === 0) setImportStatus("Nenhum cliente válido encontrado no arquivo.");
+    };
+    reader.readAsText(file, "UTF-8");
+  };
+
+  const handleConfirmImport = async () => {
+    if (importRows.length === 0) return;
+    setImporting(true);
+    setImportStatus("");
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:3050"}/api/salon/clients/import`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ clients: importRows }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || "Erro ao importar planilha.");
+      setImportStatus(`✅ ${json.imported} cliente(s) importado(s)${json.skipped ? ` (${json.skipped} duplicado(s) ignorado(s))` : ""}.`);
+      setImportRows([]);
+      loadClients();
+    } catch (err: any) {
+      setImportStatus(`Erro: ${err.message || "Não foi possível importar."}`);
+    } finally {
+      setImporting(false);
+    }
+  };
 
   const [formData, setFormData] = useState({ id: "", name: "", phone: "", tags: "" });
   const [loading, setLoading] = useState(false);
@@ -111,6 +188,10 @@ export function ClientsView() {
           <p className="text-sm text-muted-foreground mt-1">Gestão de carteira, pontos e campanhas</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={() => { setShowImport(true); setImportStatus(""); setImportRows([]); }}>
+            <Upload className="w-4 h-4 mr-2 text-primary" />
+            Importar Planilha (CSV)
+          </Button>
           <Button variant="outline" size="sm" onClick={() => setShowCampaign(true)}>
             <MessageCircle className="w-4 h-4 mr-2 text-emerald-500" />
             Nova Campanha Zap
@@ -296,6 +377,65 @@ export function ClientsView() {
               <Button variant="outline" onClick={() => setShowCampaign(false)}>Cancelar</Button>
               <Button className="bg-emerald-500 hover:bg-emerald-600 text-white" onClick={() => { alert('Campanha enviada com sucesso para a fila de disparo!'); setShowCampaign(false); }}>
                 Disparar Campanha
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showImport && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in" onClick={() => setShowImport(false)}>
+          <div className="bg-card border border-border rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <h3 className="font-serif text-lg font-medium flex items-center gap-2">
+                <Upload className="w-5 h-5 text-primary" /> Importar Clientes via Planilha (CSV)
+              </h3>
+              <button onClick={() => setShowImport(false)} className="p-2 rounded-lg hover:bg-muted cursor-pointer"><X className="w-4 h-4" /></button>
+            </div>
+
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Exporte sua planilha do Excel ou Google Sheets como <strong>.CSV</strong> com as colunas <strong>Nome</strong>, <strong>Telefone</strong> e <strong>Tags</strong> (opcional). Duplicados são ignorados automaticamente.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Button type="button" variant="outline" size="sm" onClick={downloadCsvTemplate}>
+                <Download className="w-3.5 h-3.5 mr-1.5" /> Baixar modelo CSV
+              </Button>
+              <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold cursor-pointer hover:brightness-110">
+                <Upload className="w-3.5 h-3.5" /> Escolher arquivo .CSV
+                <input type="file" accept=".csv,text/csv" className="hidden" onChange={handleCsvFile} />
+              </label>
+            </div>
+
+            {importStatus && (
+              <div className="p-3 rounded-xl bg-muted/50 border border-border text-xs font-medium">{importStatus}</div>
+            )}
+
+            {importRows.length > 0 && (
+              <div className="space-y-2">
+                <div className="text-xs font-semibold text-foreground">
+                  Pré-visualização ({importRows.length} cliente(s) prontos para importar):
+                </div>
+                <div className="max-h-40 overflow-y-auto border border-border rounded-xl divide-y divide-border/60 text-xs">
+                  {importRows.slice(0, 6).map((r, i) => (
+                    <div key={i} className="px-3 py-2 flex items-center justify-between gap-2">
+                      <span className="font-medium truncate">{r.name}</span>
+                      <span className="text-muted-foreground shrink-0">{r.phone || "Sem telefone"}</span>
+                    </div>
+                  ))}
+                  {importRows.length > 6 && (
+                    <div className="px-3 py-1.5 text-[11px] text-muted-foreground text-center">
+                      + {importRows.length - 6} cliente(s)...
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="outline" onClick={() => setShowImport(false)}>Fechar</Button>
+              <Button onClick={handleConfirmImport} disabled={importing || importRows.length === 0}>
+                {importing ? "Importando..." : `Importar ${importRows.length} cliente(s)`}
               </Button>
             </div>
           </div>

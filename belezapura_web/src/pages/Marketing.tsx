@@ -129,7 +129,7 @@ function getFaqItems(trialDays: number) {
   },
   {
     q: "Já tenho clientes anotados em planilhas ou cadernos. Como migrar?",
-    a: "Cadastre seus clientes, serviços e profissionais diretamente pelo painel em poucos minutos. A importação automática de planilhas ainda não está disponível."
+    a: "Você pode importar toda a sua carteira de clientes em segundos enviando uma planilha CSV direto na aba Clientes do painel (já com modelo pronto para baixar e filtro automático de duplicados), além de cadastrar serviços e profissionais em poucos minutos."
   }
   ];
 }

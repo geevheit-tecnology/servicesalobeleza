@@ -320,7 +320,7 @@ function SaloesView({ salonsData, plansData, onRefresh }: { salonsData: any; pla
   const [editSalonForm, setEditSalonForm] = useState({
     id: '', name: '', owner: '', plan: 'Studio', status: 'TRIAL', trialEnds: '',
     whatsappEnabled: false, whatsappMonthlyLimit: '0', whatsappUsed: 0, whatsappPlanLimit: 0,
-    shopLookEnabled: false, returnRadarEnabled: false, flashFillEnabled: false, instagramAiEnabled: false,
+    shopLookEnabled: false, returnRadarEnabled: false, flashFillEnabled: false, instagramAiEnabled: false, marketplaceListed: false,
   });
   const [savingSalon, setSavingSalon] = useState(false);
   const [search, setSearch] = useState("");
@@ -378,6 +378,7 @@ function SaloesView({ salonsData, plansData, onRefresh }: { salonsData: any; pla
         returnRadarEnabled: Boolean(salon.returnRadarEnabled),
         flashFillEnabled: Boolean(salon.flashFillEnabled),
         instagramAiEnabled: Boolean(salon.instagramAiEnabled),
+        marketplaceListed: Boolean(salon.marketplaceListed),
       });
       setDrawerInfo({ salonName: salon.name, type: 'edit' });
     } else if (action === 'history') {
@@ -411,6 +412,7 @@ function SaloesView({ salonsData, plansData, onRefresh }: { salonsData: any; pla
           returnRadarEnabled: editSalonForm.returnRadarEnabled,
           flashFillEnabled: editSalonForm.flashFillEnabled,
           instagramAiEnabled: editSalonForm.instagramAiEnabled,
+          marketplaceListed: editSalonForm.marketplaceListed,
         })
       });
       if (!res.ok) {
@@ -742,6 +744,7 @@ function SaloesView({ salonsData, plansData, onRefresh }: { salonsData: any; pla
                       { key: 'returnRadarEnabled', label: 'Radar de Retorno', desc: 'Recorrência automática de clientes inativos.' },
                       { key: 'flashFillEnabled', label: 'Preenchimento Relâmpago', desc: 'Recuperação automática de horários cancelados.' },
                       { key: 'instagramAiEnabled', label: 'Modo Instagram com IA', desc: 'Geração assistida de vitrine e identidade visual.' },
+                      { key: 'marketplaceListed', label: 'Vitrine Pública (/buscar)', desc: 'Exibe o salão no diretório de busca por localização.' },
                     ].map(mod => (
                       <label key={mod.key} className="flex items-center justify-between gap-3 py-1.5 border-t border-border/60 first:border-t-0 cursor-pointer">
                         <div>

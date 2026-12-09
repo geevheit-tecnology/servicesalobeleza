@@ -17,6 +17,7 @@ const RefundPolicy = lazy(() => import("@/pages/RefundPolicy"));
 const ResetPassword = lazy(() => import("@/pages/ResetPassword"));
 const AccountPrivacy = lazy(() => import("@/pages/AccountPrivacy"));
 const Contact = lazy(() => import("@/pages/Contact"));
+const Marketplace = lazy(() => import("@/pages/Marketplace"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 function PageLoader() {
@@ -63,6 +64,7 @@ export default function App() {
           <Route path="/onboarding" element={<Onboarding onFinish={() => {}} />} />
           <Route path="/agendar/:slug" element={<ClientView />} />
           <Route path="/s/:slug" element={<ClientView />} />
+          <Route path="/buscar" element={<Marketplace />} />
           <Route path="/app" element={<ClientView />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
