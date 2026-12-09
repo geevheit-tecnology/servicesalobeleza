@@ -5,7 +5,6 @@ belezapura_web/node_modules
 belezapura_web/dist
 belezapura_web/test-results
 belezapura_flutter
-belezapura_go_api
 supabase
 docker-compose.yml
 .env
