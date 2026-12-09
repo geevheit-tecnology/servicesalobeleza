@@ -63,20 +63,20 @@ div[id*="vercel-live-feedback"] {
 }
 
 .dark {
-  --background: #0B0F17;
-  --foreground: #F9FAFB;
-  --card: #111827;
-  --card-foreground: #F9FAFB;
-  --primary: #F9FAFB;
-  --primary-foreground: #111827;
-  --secondary: #1F2937;
-  --secondary-foreground: #F9FAFB;
-  --muted: #1F2937;
-  --muted-foreground: #9CA3AF;
+  --background: #1B171D;
+  --foreground: #F4ECF0;
+  --card: #252028;
+  --card-foreground: #F4ECF0;
+  --primary: #D98A98;
+  --primary-foreground: #1B171D;
+  --secondary: #2E2832;
+  --secondary-foreground: #F4ECF0;
+  --muted: #2B252F;
+  --muted-foreground: #BFAFB7;
   --accent: #E5A991;
-  --accent-foreground: #111827;
-  --border: #374151;
-  --ring: #E5A991;
+  --accent-foreground: #1B171D;
+  --border: #3D3442;
+  --ring: #D98A98;
 }
 
 html, body, #root {
@@ -400,80 +400,99 @@ html, body, #root {
               linear-gradient(180deg, rgba(9, 9, 11, 0.35) 0%, rgba(9, 9, 11, 0.82) 70%, rgba(9, 9, 11, 0.98) 100%);
 }
 
-/* Tema Escuro (Rose Obsidian) dedicado para a Landing Page */
+/* Tema Escuro Suave (Velvet Plum Charcoal) dedicado para a Landing Page */
 .dark .marketing-page {
-  background-color: #120D10;
-  color: #F7EEF0;
+  background-color: #1B171D !important;
+  color: #F4ECF0 !important;
 }
 
 .dark .marketing-page .mesh-grid {
-  background-image: radial-gradient(rgba(247, 238, 240, 0.07) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(244, 236, 240, 0.06) 1px, transparent 1px);
 }
 
 .dark .marketing-page header {
-  background-color: rgba(18, 13, 16, 0.88);
-  border-color: #2E2127;
+  background-color: rgba(27, 23, 29, 0.90) !important;
+  border-color: #3D3442 !important;
 }
 
 .dark .marketing-page [class*="bg-[#FDFBF9]"],
 .dark .marketing-page [class*="bg-[#FDF8F9]"] {
-  background-color: #151013;
+  background-color: #211C24 !important;
 }
 
 .dark .marketing-page [class*="bg-[#FAF3F4]"],
 .dark .marketing-page [class*="bg-[#FAF0F2]"],
 .dark .marketing-page [class*="bg-[#FFF5F7]"] {
-  background-color: #1D1519;
+  background-color: #28222C !important;
 }
 
 .dark .marketing-page [class*="bg-white"] {
-  background-color: #1C1418;
+  background-color: #252028 !important;
 }
 
 .dark .marketing-page [class*="bg-white/25"] {
-  background-color: rgba(255, 255, 255, 0.16);
+  background-color: rgba(255, 255, 255, 0.16) !important;
 }
 
 .dark .marketing-page [class*="bg-rose-50"],
 .dark .marketing-page [class*="bg-rose-100"] {
-  background-color: rgba(200, 109, 125, 0.14);
+  background-color: rgba(217, 138, 152, 0.16) !important;
 }
 
 .dark .marketing-page [class*="bg-emerald-50"] {
-  background-color: rgba(16, 185, 129, 0.14);
+  background-color: rgba(16, 185, 129, 0.16) !important;
 }
 
+.dark .marketing-page [class*="bg-amber-50"] {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+}
+
+/* Sobrescreve todos os gradientes claros para evitar texto branco em fundo branco */
 .dark .marketing-page [class*="from-[#FAF0F2]"],
-.dark .marketing-page [class*="from-white"],
-.dark .marketing-page [class*="from-[#FDF8F9]"] {
-  --tw-gradient-from: #1C1418;
-  --tw-gradient-via: #24191F;
-  --tw-gradient-to: #191216;
+.dark .marketing-page [class*="from-[#FAF3F4]"],
+.dark .marketing-page [class*="from-[#FDFBF9]"],
+.dark .marketing-page [class*="from-[#FDF8F9]"],
+.dark .marketing-page [class*="from-white"] {
+  background-image: linear-gradient(180deg, #241F28 0%, #2C2631 100%) !important;
 }
 
 .dark .marketing-page [class*="text-[#1F1A1C]"] {
-  color: #F7EEF0;
+  color: #F4ECF0 !important;
 }
 
+.dark .marketing-page [class*="text-[#4E4347]"],
 .dark .marketing-page [class*="text-[#5E5054]"],
 .dark .marketing-page [class*="text-[#6E6266]"] {
-  color: #C7B6BC;
+  color: #CFC1C8 !important;
 }
 
 .dark .marketing-page [class*="text-[#8C7A7F]"] {
-  color: #9F8C93;
+  color: #A898A0 !important;
 }
 
 .dark .marketing-page [class*="text-[#9F4356]"],
 .dark .marketing-page [class*="text-[#6E2F3B]"] {
-  color: #F0A3B2;
+  color: #F2A8B7 !important;
+}
+
+.dark .marketing-page [class*="text-emerald-700"],
+.dark .marketing-page [class*="text-emerald-800"] {
+  color: #6EE7B7 !important;
+}
+
+.dark .marketing-page [class*="text-amber-700"] {
+  color: #FCD34D !important;
+}
+
+.dark .marketing-page [class*="text-rose-700"] {
+  color: #FDA4AF !important;
 }
 
 .dark .marketing-page [class*="border-[#EFE4E6]"],
 .dark .marketing-page [class*="border-rose-100"],
 .dark .marketing-page [class*="border-rose-200"],
 .dark .marketing-page [class*="border-white"] {
-  border-color: #33242B;
+  border-color: #3D3442 !important;
 }
 
 

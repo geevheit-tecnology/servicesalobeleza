@@ -235,6 +235,13 @@ export default function Marketing() {
             <a href="#calculadora" className="hover:text-[#9F4356] transition-colors">Simulador de Retorno</a>
             <a href="#planos" className="hover:text-[#9F4356] transition-colors">Planos & Preços</a>
             <a href="#faq" className="hover:text-[#9F4356] transition-colors">Dúvidas Frequentes</a>
+            <button
+              type="button"
+              onClick={() => navigate("/buscar")}
+              className="text-[#9F4356] font-semibold hover:underline transition-colors cursor-pointer"
+            >
+              Buscar Salões
+            </button>
           </nav>
 
           {/* Actions */}
@@ -294,6 +301,13 @@ export default function Marketing() {
             <a href="#calculadora" onClick={() => setMobileMenu(false)} className="text-[#5E5054] hover:text-[#9F4356] py-1">Simulador de Retorno</a>
             <a href="#planos" onClick={() => setMobileMenu(false)} className="text-[#5E5054] hover:text-[#9F4356] py-1">Planos & Preços</a>
             <a href="#faq" onClick={() => setMobileMenu(false)} className="text-[#5E5054] hover:text-[#9F4356] py-1">Dúvidas Frequentes</a>
+            <button
+              type="button"
+              onClick={() => { setMobileMenu(false); navigate("/buscar"); }}
+              className="text-left text-[#9F4356] font-semibold hover:underline py-1 cursor-pointer"
+            >
+              Buscar Salões Próximos
+            </button>
             
             <div className="pt-4 border-t border-[#EFE4E6] flex flex-col gap-3">
               <Button 
@@ -1063,6 +1077,12 @@ export default function Marketing() {
               className="hover:text-[#9F4356] transition-colors cursor-pointer"
             >
               Fale Conosco
+            </button>
+            <button 
+              onClick={() => { window.scrollTo({ top: 0, behavior: "smooth" }); navigate("/buscar"); }}
+              className="hover:text-[#9F4356] transition-colors cursor-pointer font-semibold text-[#9F4356]"
+            >
+              Buscar Salões
             </button>
             <button 
               onClick={() => { window.scrollTo({ top: 0, behavior: "smooth" }); navigate("/login"); }}
