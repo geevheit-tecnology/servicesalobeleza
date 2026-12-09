@@ -217,41 +217,41 @@ export default function Marketing() {
 
       {/* Navigation Header */}
       <header className="sticky top-0 z-40 bg-[#FDFBF9]/85 backdrop-blur-xl border-b border-[#EFE4E6]">
-        <div className="max-w-7xl mx-auto px-5 h-20 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4 lg:gap-8">
           
           {/* Logo LotusControl */}
-          <div className="flex items-center gap-3 cursor-pointer group" onClick={() => navigate("/")}>
-            <BrandLogo className="h-10 w-10 rounded-2xl shadow-md shadow-rose-200/60 group-hover:scale-105 transition-transform" />
+          <div className="flex items-center gap-3 cursor-pointer group shrink-0" onClick={() => navigate("/")}>
+            <BrandLogo className="h-10 w-10 rounded-2xl shadow-md shadow-rose-200/60 group-hover:scale-105 transition-transform shrink-0" />
             <div className="flex flex-col">
-              <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#1F1A1C]">LotusControl</span>
-              <span className="text-[10px] text-[#8C7A7F] font-medium tracking-wider uppercase">Estética, Bronze & Unhas</span>
+              <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#1F1A1C] leading-none">LotusControl</span>
+              <span className="text-[10px] text-[#8C7A7F] font-medium tracking-wider uppercase mt-0.5 whitespace-nowrap">Estética, Bronze & Unhas</span>
             </div>
           </div>
 
           {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#5E5054]">
-            <a href="#beneficios" className="hover:text-[#9F4356] transition-colors">Recursos</a>
-            <a href="#demonstracao" className="hover:text-[#9F4356] transition-colors">Como Funciona</a>
-            <a href="#calculadora" className="hover:text-[#9F4356] transition-colors">Simulador de Retorno</a>
-            <a href="#planos" className="hover:text-[#9F4356] transition-colors">Planos & Preços</a>
-            <a href="#faq" className="hover:text-[#9F4356] transition-colors">Dúvidas Frequentes</a>
+          <nav className="hidden lg:flex items-center justify-center gap-5 xl:gap-7 text-sm font-medium text-[#5E5054]">
+            <a href="#beneficios" className="hover:text-[#9F4356] transition-colors whitespace-nowrap">Recursos</a>
+            <a href="#demonstracao" className="hover:text-[#9F4356] transition-colors whitespace-nowrap">Como funciona</a>
+            <a href="#calculadora" className="hover:text-[#9F4356] transition-colors whitespace-nowrap">Simulador</a>
+            <a href="#planos" className="hover:text-[#9F4356] transition-colors whitespace-nowrap">Planos</a>
+            <a href="#faq" className="hover:text-[#9F4356] transition-colors whitespace-nowrap">Dúvidas</a>
             <button
               type="button"
               onClick={() => navigate("/buscar")}
-              className="text-[#9F4356] font-semibold hover:underline transition-colors cursor-pointer"
+              className="text-[#9F4356] font-semibold hover:underline transition-colors cursor-pointer whitespace-nowrap"
             >
-              Buscar Salões
+              Buscar salões
             </button>
           </nav>
 
           {/* Actions */}
-          <div className="hidden sm:flex items-center gap-2.5">
+          <div className="hidden sm:flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={isDark ? "Ativar modo claro" : "Ativar modo escuro"}
               title={isDark ? "Modo claro" : "Modo escuro"}
-              className="p-2.5 rounded-xl bg-white border border-[#EFE4E6] text-[#5E5054] hover:text-[#9F4356] hover:border-[#D98A98] transition-all cursor-pointer shadow-2xs"
+              className="p-2.5 rounded-xl bg-white border border-[#EFE4E6] text-[#5E5054] hover:text-[#9F4356] hover:border-[#D98A98] transition-all cursor-pointer shadow-2xs shrink-0"
             >
               {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -259,16 +259,16 @@ export default function Marketing() {
               variant="ghost" 
               size="sm" 
               onClick={() => navigate("/login")} 
-              className="text-[#5E5054] hover:text-[#9F4356] hover:bg-rose-50/70 font-medium"
+              className="text-[#5E5054] hover:text-[#9F4356] hover:bg-rose-50/70 font-medium whitespace-nowrap"
             >
               Entrar
             </Button>
             <Button 
               size="md" 
               onClick={() => navigate("/onboarding?planId=studio")} 
-              className="bg-gradient-to-r from-[#C86D7D] to-[#B55969] hover:opacity-95 text-white border-0 font-bold shadow-md shadow-rose-300/40 hover-lift rounded-xl px-5"
+              className="bg-gradient-to-r from-[#C86D7D] to-[#B55969] hover:opacity-95 text-white border-0 font-bold shadow-md shadow-rose-300/40 hover-lift rounded-xl px-4 xl:px-5 whitespace-nowrap"
             >
-              Testar {trialDays} dias grátis <ArrowRight className="w-4 h-4 ml-1 text-rose-100" />
+              Testar {trialDays} dias grátis <ArrowRight className="w-4 h-4 ml-1 text-rose-100 shrink-0" />
             </Button>
           </div>
 
