@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, MapPin, Navigation, Star, Sparkles, Loader2, ArrowRight } from "lucide-react";
+import { Search, MapPin, Navigation, Star, Sparkles, Loader2, ArrowRight, ArrowLeft } from "lucide-react";
 import { Button, Badge } from "@/components/ui";
 import { BrandLogo } from "@/components/BrandLogo";
 import { formatCurrency } from "@/utils/formatters";
@@ -101,31 +101,50 @@ export default function Marketplace() {
     <div className="min-h-screen bg-[#FDFBF9] text-[#1F1A1C] flex flex-col">
       <header className="sticky top-0 z-30 bg-[#FDFBF9]/90 backdrop-blur-xl border-b border-[#EFE4E6]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <BrandLogo className="w-9 h-9 rounded-xl" />
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            className="flex items-center gap-2.5 text-left cursor-pointer group"
+            title="Voltar para o site LotusControl"
+          >
+            <BrandLogo className="w-9 h-9 rounded-xl group-hover:scale-105 transition-transform" />
             <div>
-              <div className="font-serif text-lg font-bold tracking-tight leading-tight">LotusControl</div>
+              <div className="font-serif text-lg font-bold tracking-tight leading-tight group-hover:text-[#9F4356] transition-colors">LotusControl</div>
               <div className="text-[10px] uppercase tracking-wider text-[#8C7A7F] font-medium">
                 Encontre e agende perto de você
               </div>
             </div>
-          </div>
+          </button>
 
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleUseLocation}
-            disabled={geoLoading}
-            className="rounded-xl border-[#EFE4E6] bg-white text-xs font-semibold"
-          >
-            {geoLoading ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
-            ) : (
-              <Navigation className="w-3.5 h-3.5 text-[#C86D7D] mr-1.5" />
-            )}
-            {coords ? "Localização ativa" : "Perto de mim"}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate("/")}
+              className="rounded-xl text-xs font-semibold text-[#5E5054] hover:text-[#9F4356] hover:bg-rose-50/70"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
+              <span className="hidden sm:inline">Voltar ao site</span>
+              <span className="sm:hidden">Voltar</span>
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleUseLocation}
+              disabled={geoLoading}
+              className="rounded-xl border-[#EFE4E6] bg-white text-xs font-semibold"
+            >
+              {geoLoading ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
+              ) : (
+                <Navigation className="w-3.5 h-3.5 text-[#C86D7D] mr-1.5" />
+              )}
+              {coords ? "Localização ativa" : "Perto de mim"}
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -289,8 +308,17 @@ export default function Marketplace() {
         )}
       </main>
 
-      <footer className="border-t border-[#EFE4E6] py-6 text-center text-xs text-[#8C7A7F]">
-        © 2026 LotusControl · Agendamento Online Inteligente
+      <footer className="border-t border-[#EFE4E6] py-6 text-center text-xs text-[#8C7A7F] space-y-2">
+        <div>
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            className="text-[#9F4356] hover:underline font-medium cursor-pointer"
+          >
+            ← Voltar para a página inicial do LotusControl
+          </button>
+        </div>
+        <div>© 2026 LotusControl · Agendamento Online Inteligente</div>
       </footer>
     </div>
   );
