@@ -4,6 +4,13 @@ import { Button, Badge } from "@/components/ui";
 import { api } from "@/lib/api";
 import { Check, Sparkles } from "lucide-react";
 
+export interface SimulatorPlan {
+  id: string;
+  name: string;
+  price: number;
+  maxProfessionals: number;
+}
+
 interface PlanItem {
   id: string;
   name: string;
@@ -123,7 +130,13 @@ export function planFeatures(plan: { name?: string; price?: number; maxProfessio
   ];
 }
 
-export function PlanCatalog({ onTrialDaysLoaded }: { onTrialDaysLoaded?: (days: number) => void }) {
+export function PlanCatalog({
+  onTrialDaysLoaded,
+  onPlansLoaded,
+}: {
+  onTrialDaysLoaded?: (days: number) => void;
+  onPlansLoaded?: (plans: SimulatorPlan[]) => void;
+}) {
   const [plans, setPlans] = useState<PlanItem[]>([]);
   const [trialDays, setTrialDays] = useState<number>(14);
   const [loading, setLoading] = useState(true);
@@ -137,6 +150,14 @@ export function PlanCatalog({ onTrialDaysLoaded }: { onTrialDaysLoaded?: (days: 
         const td = extractTrialDays(data);
         setTrialDays(td);
         onTrialDaysLoaded?.(td);
+        onPlansLoaded?.(
+          data.map((plan) => ({
+            id: String(plan.id || ""),
+            name: String(plan.name || "Plano"),
+            price: Number(plan.price) || 0,
+            maxProfessionals: Number(plan.maxProfessionals) || 0,
+          }))
+        );
         setPlans(data.map(plan => {
           const presentation = FALLBACK_PLANS.find(p => p.name.toLowerCase() === plan.name?.toLowerCase());
           const isHighlight = Boolean(plan.highlight) || plan.name?.toLowerCase() === "studio";

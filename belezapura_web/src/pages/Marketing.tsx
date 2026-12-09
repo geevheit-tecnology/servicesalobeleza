@@ -1,4 +1,4 @@
-import { PlanCatalog } from "@/components/PlanCatalog";
+import { PlanCatalog, type SimulatorPlan } from "@/components/PlanCatalog";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { 
@@ -138,6 +138,11 @@ export default function Marketing() {
   const navigate = useNavigate();
   const [mobileMenu, setMobileMenu] = useState(false);
   const [trialDays, setTrialDays] = useState<number>(14);
+  const [catalogPlans, setCatalogPlans] = useState<SimulatorPlan[]>([
+    { id: "essencial", name: "Essencial", price: 59.99, maxProfessionals: 1 },
+    { id: "studio", name: "Premium", price: 199.90, maxProfessionals: 5 },
+    { id: "elite", name: "Elite", price: 399.99, maxProfessionals: 0 },
+  ]);
   const faqItems = getFaqItems(trialDays);
   
   // Ciclo de cobrança (Mensal vs Anual)
@@ -179,12 +184,30 @@ export default function Marketing() {
 
   const toggleTheme = () => setIsDark((prev) => !prev);
 
-  // Cálculos do retorno real
+  // Cálculos do retorno real + seleção inteligente de plano conforme equipe
+  const sortedPlans = [...catalogPlans].sort((a, b) => {
+    const aCap = a.maxProfessionals === 0 ? Number.MAX_SAFE_INTEGER : a.maxProfessionals;
+    const bCap = b.maxProfessionals === 0 ? Number.MAX_SAFE_INTEGER : b.maxProfessionals;
+    if (aCap !== bCap) return aCap - bCap;
+    return a.price - b.price;
+  });
+  const recommendedPlan =
+    sortedPlans.find((p) => p.maxProfessionals === 0 || p.maxProfessionals >= numStaff) ||
+    sortedPlans[sortedPlans.length - 1] || {
+      id: "studio",
+      name: "Premium",
+      price: 199.9,
+      maxProfessionals: 5,
+    };
+
   const totalNoShowsMonthly = noShowsPerWeek * 4;
   const prejuizoAtual = totalNoShowsMonthly * ticketMedio;
   const faturamentoSalvo = Math.round(prejuizoAtual * 0.40);
-  const custoPlanoStudio = 119.90;
-  const lucroLiquidoExtra = faturamentoSalvo - custoPlanoStudio;
+  const custoPlanoRecomendado = recommendedPlan.price;
+  const isPlanoSobConsulta = custoPlanoRecomendado <= 0;
+  const lucroLiquidoExtra = isPlanoSobConsulta
+    ? faturamentoSalvo
+    : faturamentoSalvo - custoPlanoRecomendado;
 
   const handleCopyPix = () => {
     navigator.clipboard.writeText(activeScenario.pixCode);
@@ -904,15 +927,20 @@ export default function Marketing() {
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-white/90 border border-rose-200/60 flex justify-between items-center text-xs">
-                  <span className="text-[#6E6266]">Investimento Plano Studio:</span>
-                  <span className="font-bold text-[#1F1A1C]">{formatCurrency(custoPlanoStudio)} / mês</span>
+                <div className="p-3 rounded-xl bg-white/90 border border-rose-200/60 flex justify-between items-center gap-2 text-xs">
+                  <div className="min-w-0">
+                    <span className="text-[#6E6266] block">Plano ideal ({numStaff} {numStaff === 1 ? "profissional" : "profissionais"}):</span>
+                    <span className="font-bold text-[#9F4356] truncate block">{recommendedPlan.name}</span>
+                  </div>
+                  <span className="font-bold text-[#1F1A1C] whitespace-nowrap">
+                    {isPlanoSobConsulta ? "Sob consulta" : `${formatCurrency(custoPlanoRecomendado)} / mês`}
+                  </span>
                 </div>
               </div>
 
               <div className="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-4 text-center mb-6">
                 <div className="text-xs font-semibold text-emerald-800 uppercase tracking-wider">
-                  Ganho líquido estimado:
+                  {isPlanoSobConsulta ? "Faturamento protegido estimado:" : "Ganho líquido estimado:"}
                 </div>
                 <div className="text-2xl font-black text-emerald-700 mt-1">
                   {lucroLiquidoExtra >= 0 ? `+ ${formatCurrency(lucroLiquidoExtra)}` : formatCurrency(lucroLiquidoExtra)} / mês
@@ -921,10 +949,10 @@ export default function Marketing() {
             </div>
 
             <button 
-              onClick={() => navigate("/onboarding?planId=studio")} 
+              onClick={() => navigate(`/onboarding?planId=${encodeURIComponent(recommendedPlan.id)}`)} 
               className="btn-sheen w-full min-h-12 py-3.5 px-4 bg-gradient-to-r from-[#C86D7D] to-[#B55969] hover:opacity-95 text-white font-bold text-base rounded-xl shadow-md shadow-rose-300/50 hover-lift justify-center flex items-center cursor-pointer transition-all"
             >
-              Testar {trialDays} dias grátis &rarr;
+              Testar {recommendedPlan.name} grátis &rarr;
             </button>
 
           </div>
@@ -933,7 +961,7 @@ export default function Marketing() {
       </section>
 
       {/* Planos Oficiais LotusControl */}
-      <PlanCatalog onTrialDaysLoaded={setTrialDays} />
+      <PlanCatalog onTrialDaysLoaded={setTrialDays} onPlansLoaded={setCatalogPlans} />
 
       {/* FAQ */}
       <section id="faq" className="relative z-10 py-24 max-w-4xl mx-auto px-5">

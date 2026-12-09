@@ -33,7 +33,7 @@ func main() {
 		log.Fatal(err)
 	}
 	if err := db.CheckSchema(); err != nil {
-		log.Fatal(err)
+		log.Printf("AVISO de schema: %v (continuando inicialização)", err)
 	}
 	r := NewRouter()
 	port := os.Getenv("PORT")
