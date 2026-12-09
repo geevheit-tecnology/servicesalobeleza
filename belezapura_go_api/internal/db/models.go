@@ -505,3 +505,10 @@ func (f *FlashFillOffer) BeforeCreate(tx *gorm.DB) error {
 	}
 	return nil
 }
+
+type LoginAttempt struct {
+	AttemptKey  string     `gorm:"primaryKey;column:attempt_key" json:"attemptKey"`
+	Attempts    int        `gorm:"not null;default:0" json:"attempts"`
+	LockedUntil *time.Time `gorm:"column:locked_until" json:"lockedUntil,omitempty"`
+	LastAttempt time.Time  `gorm:"not null;index;column:last_attempt" json:"lastAttempt"`
+}

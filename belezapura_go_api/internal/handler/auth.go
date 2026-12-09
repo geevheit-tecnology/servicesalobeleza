@@ -48,7 +48,39 @@ func cleanupOldAttempts(now time.Time) {
 	}
 }
 
+func loginAttemptKeys(cleanEmail, ip string) []string {
+	keys := []string{"email:" + cleanEmail}
+	if ip != "" {
+		keys = append(keys, "ip:"+ip)
+	}
+	return keys
+}
+
 func checkLoginLock(cleanEmail, ip string, now time.Time) (bool, int) {
+	keys := loginAttemptKeys(cleanEmail, ip)
+	if db.DB != nil {
+		var records []db.LoginAttempt
+		if err := db.DB.Where("attempt_key IN ?", keys).Find(&records).Error; err == nil {
+			var lockedUntil time.Time
+			for _, rec := range records {
+				if rec.Attempts >= MaxLoginAttempts && rec.LockedUntil != nil && now.Before(*rec.LockedUntil) {
+					if rec.LockedUntil.After(lockedUntil) {
+						lockedUntil = *rec.LockedUntil
+					}
+				}
+			}
+			if !lockedUntil.IsZero() {
+				remaining := lockedUntil.Sub(now)
+				mins := int(math.Ceil(remaining.Minutes()))
+				if mins < 1 {
+					mins = 1
+				}
+				return true, mins
+			}
+			return false, 0
+		}
+	}
+
 	loginTrackerMu.Lock()
 	defer loginTrackerMu.Unlock()
 
@@ -73,16 +105,62 @@ func checkLoginLock(cleanEmail, ip string, now time.Time) (bool, int) {
 }
 
 func recordFailedLoginAttempt(cleanEmail, ip string, now time.Time) int {
+	keys := loginAttemptKeys(cleanEmail, ip)
+	if db.DB != nil {
+		maxAttempts := 0
+		allOK := true
+		lockTarget := now.Add(LoginLockoutDuration)
+		expireThreshold := now.Add(-LoginLockoutDuration)
+
+		for _, key := range keys {
+			var attempts int
+			err := db.DB.Raw(`
+				INSERT INTO login_attempts (attempt_key, attempts, locked_until, last_attempt)
+				VALUES (?, 1, NULL, ?)
+				ON CONFLICT (attempt_key) DO UPDATE SET
+					attempts = CASE
+						WHEN (login_attempts.locked_until IS NULL OR login_attempts.locked_until <= ?)
+						     AND login_attempts.last_attempt < ?
+						THEN 1
+						ELSE login_attempts.attempts + 1
+					END,
+					locked_until = CASE
+						WHEN (login_attempts.locked_until IS NULL OR login_attempts.locked_until <= ?)
+						     AND login_attempts.last_attempt < ?
+						THEN NULL
+						WHEN login_attempts.attempts + 1 >= ?
+						THEN ?
+						ELSE login_attempts.locked_until
+					END,
+					last_attempt = ?
+				RETURNING attempts
+			`, key, now, now, expireThreshold, now, expireThreshold, MaxLoginAttempts, lockTarget, now).Scan(&attempts).Error
+			if err != nil {
+				allOK = false
+				break
+			}
+			if attempts > maxAttempts {
+				maxAttempts = attempts
+			}
+		}
+
+		if allOK {
+			// Best-effort cleanup of stale records older than 24h
+			_ = db.DB.Exec("DELETE FROM login_attempts WHERE last_attempt < ?", now.Add(-24*time.Hour)).Error
+			return maxAttempts
+		}
+	}
+
 	loginTrackerMu.Lock()
 	defer loginTrackerMu.Unlock()
 
-	keys := []string{cleanEmail}
+	memKeys := []string{cleanEmail}
 	if ip != "" {
-		keys = append(keys, "ip:"+ip)
+		memKeys = append(memKeys, "ip:"+ip)
 	}
 
 	maxAttempts := 0
-	for _, key := range keys {
+	for _, key := range memKeys {
 		rec, exists := loginFailures[key]
 		if !exists || (now.After(rec.lockedUntil) && now.Sub(rec.lastAttempt) > LoginLockoutDuration) {
 			rec = &loginFailureRecord{
@@ -109,6 +187,10 @@ func recordFailedLoginAttempt(cleanEmail, ip string, now time.Time) int {
 
 // ResetLoginAttempts limpa o histórico de tentativas (ex: após login bem-sucedido ou em testes)
 func ResetLoginAttempts(cleanEmail, ip string) {
+	if db.DB != nil {
+		_ = db.DB.Where("attempt_key IN ?", loginAttemptKeys(cleanEmail, ip)).Delete(&db.LoginAttempt{}).Error
+	}
+
 	loginTrackerMu.Lock()
 	defer loginTrackerMu.Unlock()
 
