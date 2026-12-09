@@ -141,9 +141,9 @@ export default function Privacy() {
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <div>
-                <strong className="text-sm text-foreground block">Autenticação JWT</strong>
+                <strong className="text-sm text-foreground block">Autenticação Criptografada</strong>
                 <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-                  Comunicação autenticada via tokens JSON Web Tokens (JWT) assinados criptograficamente, com validação de expiração e escopo a cada requisição.
+                  Comunicação autenticada via tokens assinados criptograficamente, com validação de expiração e escopo a cada requisição no servidor.
                 </p>
               </div>
             </div>
@@ -155,7 +155,7 @@ export default function Privacy() {
               <div>
                 <strong className="text-sm text-foreground block">Isolamento Multi-Tenant</strong>
                 <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-                  Segregação lógica absoluta: todas as consultas do banco de dados são restritas pelo identificador do salão (<code className="text-[11px] bg-muted px-1 rounded">SalonID</code>), impedindo vazamento cruzado de informações.
+                  Segregação lógica absoluta: todas as consultas do banco de dados são restritas pelo identificador exclusivo de cada estabelecimento, impedindo vazamento cruzado de informações.
                 </p>
               </div>
             </div>

@@ -47,7 +47,7 @@ export default function Terms() {
               <strong>Sigilo das Credenciais:</strong> O acesso ao painel é pessoal e intransferível. As senhas são criptografadas por algoritmos de dispersão unidirecional (bcrypt). O usuário é o único responsável pela guarda e confidencialidade de sua senha.
             </li>
             <li>
-              <strong>Perfis de Acesso:</strong> O sistema dispõe de separação estrita de papéis: administradores de salão (<code className="text-xs bg-muted px-1.5 py-0.5 rounded text-foreground">owner</code>) gerenciam apenas seu próprio ambiente e clientes, enquanto a gestão global da plataforma é restrita à administração técnica (<code className="text-xs bg-muted px-1.5 py-0.5 rounded text-foreground">superadmin</code>).
+              <strong>Perfis de Acesso:</strong> O sistema dispõe de separação estrita de papéis: administradores de estabelecimentos gerenciam apenas seu próprio ambiente e clientes, enquanto a administração técnica da plataforma opera em ambiente restrito e isolado.
             </li>
           </ul>
         </>

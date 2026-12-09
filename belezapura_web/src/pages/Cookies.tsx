@@ -57,7 +57,7 @@ export default function Cookies() {
             </div>
             <h2 className="font-serif text-lg font-semibold">1. Cookies Essenciais</h2>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Necessários para autenticação JWT, proteção contra fraudes, seleção de salão e registro da sua escolha de cookies. Não podem ser desativados pois o sistema depende deles para operar com segurança.
+              Necessários para autenticação segura, proteção contra fraudes, seleção de estabelecimento e registro da sua escolha de cookies. Não podem ser desativados pois o sistema depende deles para operar com segurança.
             </p>
             <Badge variant="success" className="text-[10px]">Sempre ativo</Badge>
           </div>
@@ -102,15 +102,15 @@ export default function Cookies() {
               </thead>
               <tbody className="divide-y divide-border/60 text-muted-foreground">
                 <tr>
-                  <td className="py-2.5 pr-4 font-mono text-foreground">token / role / salonSlug</td>
+                  <td className="py-2.5 pr-4 font-medium text-foreground">Sessão e Autenticação</td>
                   <td className="py-2.5 pr-4">Essencial</td>
-                  <td className="py-2.5 pr-4">Manter sessão autenticada do gestor/superadmin no painel.</td>
-                  <td className="py-2.5">8 horas (expiração JWT) ou até logout</td>
+                  <td className="py-2.5 pr-4">Manter sua sessão autenticada e segura no painel do estabelecimento.</td>
+                  <td className="py-2.5">Durante a sessão ativa ou até o encerramento (logout)</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 pr-4 font-mono text-foreground">belezapura_cookie_consent_v1</td>
+                  <td className="py-2.5 pr-4 font-medium text-foreground">Preferências de Privacidade</td>
                   <td className="py-2.5 pr-4">Essencial</td>
-                  <td className="py-2.5 pr-4">Armazenar suas escolhas de privacidade de cookies.</td>
+                  <td className="py-2.5 pr-4">Armazenar suas escolhas de consentimento de cookies.</td>
                   <td className="py-2.5">12 meses ou até alteração</td>
                 </tr>
               </tbody>
