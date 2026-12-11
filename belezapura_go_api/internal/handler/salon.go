@@ -155,6 +155,7 @@ func UpdateSalonDetails(c *gin.Context) {
 		DepositType   *string     `json:"depositType"`
 		DepositValue  *float64    `json:"depositValue"`
 		Name          *string     `json:"name"`
+		Slug          *string     `json:"slug" binding:"omitempty,max=60"`
 		PixKey        *string     `json:"pixKey"`
 		Logo          *string     `json:"logo"`
 		Cover         *string     `json:"cover"`
@@ -176,6 +177,22 @@ func UpdateSalonDetails(c *gin.Context) {
 		}
 		if body.Name != nil && *body.Name != "" {
 			salon.Name = *body.Name
+		}
+		if body.Slug != nil && strings.TrimSpace(*body.Slug) != "" {
+			cleanSlug, slugErr := normalizeShortSlug(*body.Slug)
+			if slugErr != nil {
+				return bookingError{400, slugErr.Error()}
+			}
+			if cleanSlug != salon.Slug {
+				var existing int64
+				if err := tx.Model(&db.Salon{}).Where("slug = ? AND id <> ?", cleanSlug, salon.ID).Count(&existing).Error; err != nil {
+					return err
+				}
+				if existing > 0 {
+					return bookingError{409, "Este link curto já está em uso por outro salão. Escolha outro."}
+				}
+				salon.Slug = cleanSlug
+			}
 		}
 		if body.ReviewsRaw != nil {
 			clean, err := validateReviews(*body.ReviewsRaw)
@@ -260,6 +277,47 @@ func UpdateSalonDetails(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, salon)
+}
+
+var reservedShortSlugs = map[string]bool{
+	"admin": true, "superadmin": true, "login": true, "onboarding": true,
+	"orcamento": true, "contato": true, "buscar": true, "termos": true,
+	"privacidade": true, "cookies": true, "reembolso": true, "app": true,
+	"api": true, "s": true, "agendar": true,
+}
+
+func normalizeShortSlug(raw string) (string, error) {
+	replacer := strings.NewReplacer(
+		"á", "a", "à", "a", "ã", "a", "â", "a", "ä", "a",
+		"é", "e", "è", "e", "ê", "e", "ë", "e",
+		"í", "i", "ì", "i", "î", "i", "ï", "i",
+		"ó", "o", "ò", "o", "õ", "o", "ô", "o", "ö", "o",
+		"ú", "u", "ù", "u", "û", "u", "ü", "u",
+		"ç", "c", "ñ", "n",
+	)
+	s := replacer.Replace(strings.ToLower(strings.TrimSpace(raw)))
+	var b strings.Builder
+	prevDash := false
+	for _, r := range s {
+		switch {
+		case (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9'):
+			b.WriteRune(r)
+			prevDash = false
+		case r == '-' || r == '_' || r == ' ':
+			if !prevDash && b.Len() > 0 {
+				b.WriteRune('-')
+				prevDash = true
+			}
+		}
+	}
+	clean := strings.Trim(b.String(), "-")
+	if len(clean) < 3 || len(clean) > 40 {
+		return "", fmt.Errorf("O link curto deve ter entre 3 e 40 caracteres (letras, números e hífen).")
+	}
+	if reservedShortSlugs[clean] {
+		return "", fmt.Errorf("Este nome é reservado pelo sistema. Escolha outro link curto.")
+	}
+	return clean, nil
 }
 
 // GET /api/salon/clients

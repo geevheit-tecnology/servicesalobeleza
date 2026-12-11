@@ -17,6 +17,7 @@ export function PaginaSalaoView() {
 
   // Form states
   const [name, setName] = useState("");
+  const [customSlug, setCustomSlug] = useState("");
   const [mainColor, setMainColor] = useState("#B8614A");
   const [pixKey, setPixKey] = useState("");
   const [logo, setLogo] = useState<string | null>(null);
@@ -34,6 +35,7 @@ export function PaginaSalaoView() {
       .then(d => {
         setSalonData(d);
         setName(d.name || "");
+        setCustomSlug(d.slug || "");
         setMainColor(d.mainColor || "#B8614A");
         setPixKey(d.pixKey || "");
         setLogo(d.logo || null);
@@ -104,6 +106,7 @@ export function PaginaSalaoView() {
         },
         body: JSON.stringify({
           name,
+          slug: customSlug.trim() || undefined,
           mainColor,
           pixKey,
           logo,
@@ -119,6 +122,10 @@ export function PaginaSalaoView() {
 
       const updated = await res.json();
       setSalonData(updated);
+      if (updated?.slug) {
+        setCustomSlug(updated.slug);
+        localStorage.setItem("salonSlug", updated.slug);
+      }
       setSuccessMsg("Alterações salvas com sucesso!");
       setTimeout(() => setSuccessMsg(""), 3500);
     } catch (e: any) {
@@ -128,8 +135,8 @@ export function PaginaSalaoView() {
     }
   };
 
-  const slug = salonData?.slug || localStorage.getItem('salonSlug') || 'studio-belezapura';
-  const publicUrl = `${window.location.origin}/agendar/${slug}`;
+  const slug = customSlug || salonData?.slug || localStorage.getItem('salonSlug') || 'studio-belezapura';
+  const publicUrl = `${window.location.origin}/s/${slug}`;
 
   return (
     <div className="w-full max-w-6xl mx-auto px-4 py-5 sm:px-6 sm:py-6 space-y-6">
@@ -181,6 +188,36 @@ export function PaginaSalaoView() {
               onChange={e => setName(e.target.value)} 
               className="w-full h-10 rounded-lg border border-border px-3 text-sm outline-none focus:border-primary bg-background" 
             />
+          </div>
+
+          <div>
+            <label className="text-xs font-medium text-muted-foreground mb-1 block">
+              Link Curto do Salão (para bio do Instagram e WhatsApp)
+            </label>
+            <div className="flex items-center rounded-lg border border-border bg-background overflow-hidden focus-within:border-primary">
+              <span className="px-3 text-xs text-muted-foreground bg-muted/40 h-10 flex items-center border-r border-border shrink-0 select-none">
+                {window.location.host}/s/
+              </span>
+              <input
+                value={customSlug}
+                onChange={e =>
+                  setCustomSlug(
+                    e.target.value
+                      .toLowerCase()
+                      .normalize("NFD")
+                      .replace(/[\u0300-\u036f]/g, "")
+                      .replace(/[^a-z0-9-]/g, "-")
+                      .replace(/-+/g, "-")
+                      .slice(0, 40)
+                  )
+                }
+                placeholder="ex: studioana"
+                className="w-full h-10 px-3 text-sm font-mono outline-none bg-transparent min-w-0"
+              />
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-1">
+              Use um nome curto e fácil de lembrar (ex.: <strong>ana</strong> ou <strong>studioana</strong>). Links antigos continuam funcionando.
+            </p>
           </div>
 
           {/* Logo & Capa Uploaders */}

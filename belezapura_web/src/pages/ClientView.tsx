@@ -675,9 +675,9 @@ export default function ClientView() {
             <div className="grid lg:grid-cols-12 gap-10 items-center">
               
               {/* Coluna Esquerda: Identidade + CTAs */}
-              <div className="lg:col-span-7 animate-fade-up">
+              <div className="lg:col-span-7 animate-fade-up text-center lg:text-left flex flex-col items-center lg:items-start">
                 {/* Badges de Destaque Delicados */}
-                <div className="flex flex-wrap items-center gap-2.5 mb-5">
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 mb-5">
                   <div className="inline-flex items-center gap-2 bg-white/90 backdrop-blur-md text-[#1F1A1C] border border-rose-200/70 text-xs font-semibold py-1.5 px-3.5 rounded-full shadow-2xs">
                     <span className={`w-2 h-2 rounded-full ${openStatus.isOpen ? 'bg-emerald-500 beacon-dot' : 'bg-amber-400'}`} />
                     <span>{openStatus.text}</span>
@@ -700,12 +700,12 @@ export default function ClientView() {
                 </div>
 
                 {/* Avatar grande + Título Principal */}
-                <div className="flex items-center gap-4 mb-4">
+                <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 mb-4">
                   {salonData.logo && (
                     <img
                       src={salonData.logo}
                       alt={salonData.name}
-                      className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-contain bg-white p-1.5 shadow-lg shadow-rose-200/50 border border-rose-100 shrink-0 hidden sm:block animate-float-gentle"
+                      className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-contain bg-white p-1.5 shadow-lg shadow-rose-200/50 border border-rose-100 shrink-0 animate-float-gentle"
                     />
                   )}
                   <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#1F1A1C] leading-[1.1]">
@@ -714,20 +714,20 @@ export default function ClientView() {
                 </div>
 
                 {/* Descrição / Sobre */}
-                <p className="mt-3 text-sm sm:text-base lg:text-lg text-[#5E5054] leading-relaxed max-w-2xl">
+                <p className="mt-3 text-sm sm:text-base lg:text-lg text-[#5E5054] leading-relaxed max-w-2xl mx-auto lg:mx-0">
                   {salonData.about || "Experiência exclusiva em beleza, estética e autocuidado. Escolha seu procedimento abaixo e reserve seu horário online com tranquilidade e sem fila de espera."}
                 </p>
 
                 {/* Endereço Resumido */}
                 {addressText && (
-                  <div className="inline-flex items-center gap-2 mt-5 px-3.5 py-2 rounded-xl bg-white/85 border border-rose-100 shadow-2xs text-xs sm:text-sm text-[#5E5054]">
+                  <div className="inline-flex items-center gap-2 mt-5 px-3.5 py-2 rounded-xl bg-white/85 border border-rose-100 shadow-2xs text-xs sm:text-sm text-[#5E5054] max-w-full">
                     <MapPin className="w-4 h-4 shrink-0" style={{ color: mainColor }} />
                     <span className="truncate">{addressText}</span>
                   </div>
                 )}
 
                 {/* CTAs de Ação Imediata */}
-                <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <div className="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-3.5 w-full">
                   <a
                     href="#servicos"
                     className="btn-sheen inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl text-sm sm:text-base font-bold text-white shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
@@ -833,29 +833,41 @@ export default function ClientView() {
         {/* ======================================================== */}
         {/* 2.5 FAIXA DINÂMICA (MARQUEE) SUAVE DE PROCEDIMENTOS       */}
         {/* ======================================================== */}
-        <div className="bg-gradient-to-r from-[#FAF0F2] via-[#FFF7F8] to-[#FAF0F2] text-[#6E2F3B] border-b border-rose-200/60 py-3 overflow-hidden">
-          <div className="flex items-center gap-8 whitespace-nowrap animate-marquee text-xs font-semibold tracking-wide">
-            {[...services, ...services, ...services].slice(0, 12).map((srv: any, idx: number) => (
-              <button
-                key={`${srv.id}-${idx}`}
-                type="button"
-                onClick={() => {
-                  setSelectedService(srv);
-                  setSelectedTime(null);
-                  setShowSummaryModal(false);
-                  setStep("booking");
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                className="inline-flex items-center gap-2.5 hover:opacity-75 transition-opacity cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5 shrink-0" style={{ color: mainColor }} />
-                <span className="text-[#1F1A1C]">{srv.name}</span>
-                <span className="text-[#9F4356] font-mono">R$ {Number(srv.price || 0).toFixed(2).replace(".", ",")}</span>
-                <span className="text-rose-300 ml-4">•</span>
-              </button>
-            ))}
-          </div>
-        </div>
+        {services.length > 0 && (() => {
+          const repeatCount = Math.max(2, Math.ceil(12 / services.length));
+          const marqueeItems = Array.from({ length: repeatCount }).flatMap(() => services);
+          const renderTrack = (trackKey: string) => (
+            <div key={trackKey} className="flex shrink-0 items-center gap-8 pr-8 whitespace-nowrap text-xs font-semibold tracking-wide">
+              {marqueeItems.map((srv: any, idx: number) => (
+                <button
+                  key={`${trackKey}-${srv.id}-${idx}`}
+                  type="button"
+                  onClick={() => {
+                    setSelectedService(srv);
+                    setSelectedTime(null);
+                    setShowSummaryModal(false);
+                    setStep("booking");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  className="inline-flex items-center gap-2.5 hover:opacity-75 transition-opacity cursor-pointer shrink-0"
+                >
+                  <Sparkles className="w-3.5 h-3.5 shrink-0" style={{ color: mainColor }} />
+                  <span className="text-[#1F1A1C]">{srv.name}</span>
+                  <span className="text-[#9F4356] font-mono">R$ {Number(srv.price || 0).toFixed(2).replace(".", ",")}</span>
+                  <span className="text-rose-300 ml-4">•</span>
+                </button>
+              ))}
+            </div>
+          );
+          return (
+            <div className="w-full bg-gradient-to-r from-[#FAF0F2] via-[#FFF7F8] to-[#FAF0F2] text-[#6E2F3B] border-b border-rose-200/60 py-3 overflow-hidden">
+              <div className="flex w-max animate-marquee">
+                {renderTrack("a")}
+                {renderTrack("b")}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* ======================================================== */}
         {/* 3. FAIXA DE DIFERENCIAIS E GARANTIAS                     */}
@@ -912,8 +924,8 @@ export default function ClientView() {
         {/* 4. CATÁLOGO DE PROCEDIMENTOS & AGENDAMENTO (#servicos)    */}
         {/* ======================================================== */}
         <section id="servicos" className="py-12 sm:py-16 max-w-6xl mx-auto px-4 sm:px-6 w-full">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-            <div>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 text-center md:text-left">
+            <div className="flex flex-col items-center md:items-start">
               <Badge variant="outline" className="text-xs font-semibold text-primary border-primary/30 mb-2">
                 Cardápio de Procedimentos
               </Badge>
@@ -974,7 +986,7 @@ export default function ClientView() {
               <p className="text-xs mt-1">Tente buscar por outro termo ou selecione a categoria "Todos".</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            <div className="flex flex-wrap justify-center gap-5 sm:gap-6">
               {filteredServices.map((service: any, idx: number) => {
                 const sPrice = Number(service.price || 0);
                 const sDeposit = depositForPrice(sPrice);
@@ -989,7 +1001,7 @@ export default function ClientView() {
                       setStep("booking");
                       window.scrollTo({ top: 0, behavior: "smooth" });
                     }}
-                    className="card-spotlight p-5 sm:p-6 rounded-3xl bg-card border border-border hover:border-primary/40 flex flex-col justify-between group cursor-pointer"
+                    className="w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] card-spotlight p-5 sm:p-6 rounded-3xl bg-card border border-border hover:border-primary/40 flex flex-col justify-between group cursor-pointer"
                   >
                     <div
                       className="absolute top-0 left-0 right-0 h-1 opacity-75 transition-opacity group-hover:opacity-100"
@@ -1088,11 +1100,11 @@ export default function ClientView() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+              <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
                 {professionals.map((pro: any) => (
                   <div 
                     key={pro.id}
-                    className="p-5 rounded-3xl bg-background border border-border text-center flex flex-col items-center hover:shadow-lg transition-all"
+                    className="w-full sm:w-[calc(50%-0.75rem)] md:w-[calc(33.333%-1rem)] lg:w-[calc(25%-1.125rem)] max-w-xs p-5 rounded-3xl bg-background border border-border text-center flex flex-col items-center hover:shadow-lg transition-all"
                   >
                     {pro.avatar ? (
                       <img src={pro.avatar} alt={pro.name} className="w-20 h-20 rounded-2xl object-cover shadow-md mb-3" />
@@ -1145,14 +1157,14 @@ export default function ClientView() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="flex flex-wrap justify-center gap-5">
               {salonData.shopLookItems.map((look: any) => {
                 const linkedService = services.find((s: any) => s.id === look.serviceId);
                 const linkedPro = professionals.find((p: any) => p.id === look.professionalId);
                 return (
                   <div
                     key={look.id}
-                    className="rounded-3xl overflow-hidden bg-card border border-border shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
+                    className="w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.85rem)] max-w-sm rounded-3xl overflow-hidden bg-card border border-border shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
                   >
                     <div className="relative aspect-[4/3] overflow-hidden bg-muted">
                       <img
@@ -1162,7 +1174,7 @@ export default function ClientView() {
                       />
                       {linkedService && (
                         <div className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-black/75 backdrop-blur-md text-white text-xs font-semibold">
-                          R$ {Number(linkedService.price || 0).toFixed(2)}
+                          {formatCurrency(linkedService.price)}
                         </div>
                       )}
                     </div>
@@ -1174,7 +1186,7 @@ export default function ClientView() {
                         )}
                         {linkedService && (
                           <p className="text-xs font-medium text-primary mt-2">
-                            Procedimento: {linkedService.name}
+                            {linkedService.name} · {formatDurationDisplay(linkedService.duration)}
                             {linkedPro ? ` • com ${linkedPro.name}` : ""}
                           </p>
                         )}
@@ -1182,81 +1194,10 @@ export default function ClientView() {
                       <Button
                         type="button"
                         className="w-full"
+                        style={{ backgroundColor: mainColor }}
                         disabled={!linkedService}
                         onClick={() => {
                           if (!linkedService) return;
-                          setSelectedService(linkedService);
-                          if (linkedPro) setSelectedPro(linkedPro);
-                          setSelectedTime(null);
-                          setShowSummaryModal(false);
-                          setStep("booking");
-                          window.scrollTo({ top: 0, behavior: "smooth" });
-                        }}
-                      >
-                        <Sparkles className="w-4 h-4 mr-1.5" /> Agendar este look
-                      </Button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        {/* ======================================================== */}
-        {/* 5.5 SHOP THE LOOK — VITRINE AGENDÁVEL (quando habilitado) */}
-        {/* ======================================================== */}
-        {salonData?.shopLookEnabled && Array.isArray(salonData.shopLookItems) && salonData.shopLookItems.length > 0 && (
-          <section id="shop-the-look" className="py-12 sm:py-16 max-w-6xl mx-auto px-4 sm:px-6 w-full">
-            <div className="text-center max-w-xl mx-auto mb-10">
-              <Badge variant="outline" className="text-xs font-semibold text-primary border-primary/30 mb-2">
-                Shop the Look
-              </Badge>
-              <h2 className="font-serif text-2xl sm:text-4xl font-bold text-foreground tracking-tight">
-                Inspire-se e agende o resultado
-              </h2>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                Toque no look desejado para agendar diretamente o procedimento
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {salonData.shopLookItems.map((look: any) => {
-                const linkedService = services.find((s: any) => s.id === look.serviceId);
-                const linkedPro = look.professionalId
-                  ? professionals.find((p: any) => p.id === look.professionalId)
-                  : null;
-                if (!linkedService) return null;
-                return (
-                  <div
-                    key={look.id}
-                    className="rounded-3xl overflow-hidden bg-card border border-border/70 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col group"
-                  >
-                    <div className="aspect-[4/3] relative overflow-hidden bg-zinc-900">
-                      <img
-                        src={look.imageUrl}
-                        alt={look.title}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                      <div className="absolute top-3 right-3 px-3 py-1 rounded-full bg-black/70 text-white text-xs font-bold backdrop-blur-sm">
-                        {formatCurrency(linkedService.price)}
-                      </div>
-                    </div>
-                    <div className="p-5 flex-1 flex flex-col justify-between gap-3">
-                      <div>
-                        <h3 className="font-serif text-lg font-bold text-foreground">{look.title}</h3>
-                        {look.description && (
-                          <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{look.description}</p>
-                        )}
-                        <div className="text-xs text-primary font-semibold mt-2">
-                          {linkedService.name} · {formatDurationDisplay(linkedService.duration)}
-                        </div>
-                      </div>
-                      <Button
-                        size="sm"
-                        className="w-full rounded-xl font-semibold"
-                        style={{ backgroundColor: mainColor }}
-                        onClick={() => {
                           setSelectedService(linkedService);
                           if (linkedPro) setSelectedPro(linkedPro);
                           setSelectedTime(null);
@@ -1387,13 +1328,13 @@ export default function ClientView() {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+            <div className="flex flex-wrap justify-center gap-3.5 sm:gap-5">
               {gallery.map((img: string, idx: number) => (
                 <button
                   type="button"
                   key={idx}
                   onClick={() => setLightboxImg(img)}
-                  className="relative aspect-square rounded-3xl overflow-hidden group shadow-md hover:shadow-2xl bg-zinc-900 cursor-pointer border border-border/60 transition-all duration-300 hover:-translate-y-1 text-left"
+                  className="w-[calc(50%-0.5rem)] md:w-[calc(33.333%-1rem)] lg:w-[calc(25%-1rem)] max-w-[270px] relative aspect-square rounded-3xl overflow-hidden group shadow-md hover:shadow-2xl bg-zinc-900 cursor-pointer border border-border/60 transition-all duration-300 hover:-translate-y-1 text-left"
                 >
                   <img 
                     src={img} 
@@ -1452,9 +1393,9 @@ export default function ClientView() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+              <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
                 {reviews.slice(0, 3).map((r: any, idx: number) => (
-                  <div key={idx} className="p-5 sm:p-6 rounded-3xl bg-background border border-border shadow-xs flex flex-col justify-between">
+                  <div key={idx} className="w-full md:w-[calc(33.333%-1rem)] max-w-md p-5 sm:p-6 rounded-3xl bg-background border border-border shadow-xs flex flex-col justify-between">
                     <div>
                       <div className="flex items-center gap-1 text-amber-500 mb-3">
                         {Array.from({ length: 5 }).map((_, i) => (
@@ -1577,7 +1518,7 @@ export default function ClientView() {
         {/* ======================================================== */}
         {/* 9. RODAPÉ DA LANDING PAGE                                */}
         {/* ======================================================== */}
-        <footer className="bg-background border-t border-border py-8 mt-auto">
+        <footer className="bg-background border-t border-border py-8 pb-24 md:pb-8 mt-auto">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
             <div className="flex items-center gap-2">
               <span className="font-serif font-bold text-foreground">{salonData.name}</span>

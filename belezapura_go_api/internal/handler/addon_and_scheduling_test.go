@@ -42,6 +42,16 @@ func TestAddonRequestHelpers(t *testing.T) {
 	if email != "" || phone == "" {
 		t.Fatalf("expected phone only, got email=%q phone=%q", email, phone)
 	}
+	gotSlug, err := normalizeShortSlug("  Stúdio Ana & Beleza  ")
+	if err != nil || gotSlug != "studio-ana-beleza" {
+		t.Fatalf("unexpected short slug: got=%q err=%v", gotSlug, err)
+	}
+	if _, err := normalizeShortSlug("admin"); err == nil {
+		t.Fatal("expected reserved slug 'admin' to fail")
+	}
+	if _, err := normalizeShortSlug("ab"); err == nil {
+		t.Fatal("expected short slug < 3 chars to fail")
+	}
 }
 
 // TestSchedulingAuditScenarios valida cenários reais de agendamento para a auditoria:

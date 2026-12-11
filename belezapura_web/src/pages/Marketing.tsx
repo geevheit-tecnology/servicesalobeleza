@@ -559,25 +559,29 @@ export default function Marketing() {
       </section>
 
       {/* Faixa Dinâmica Marquee Delicada em Rose Blush */}
-      <div className="relative z-20 bg-gradient-to-r from-[#FAF0F2] via-[#FFF7F8] to-[#FAF0F2] py-3.5 border-t border-rose-200/60 overflow-hidden">
-        <div className="flex items-center gap-10 whitespace-nowrap animate-marquee text-xs font-semibold tracking-wider uppercase">
-          {[
-            "✦ Agendamento Online 24h na Bio",
-            "✦ Sinal Anti-Furo no PIX (0% de taxa)",
-            "✦ Link Direto no Google Maps",
-            "✦ Controle de Comissões da Equipe",
-            "✦ Alerta de Estoque Mínimo",
-            "✦ Mural de Avaliações 5 Estrelas",
-            "✦ Agendamento Online 24h na Bio",
-            "✦ Sinal Anti-Furo no PIX (0% de taxa)",
-            "✦ Link Direto no Google Maps",
-            "✦ Controle de Comissões da Equipe",
-            "✦ Alerta de Estoque Mínimo",
-            "✦ Mural de Avaliações 5 Estrelas",
-          ].map((item, idx) => (
-            <span key={idx} className="inline-flex items-center gap-3 text-[#9F4356]">
-              <span>{item}</span>
-            </span>
+      <div className="relative z-20 w-full bg-gradient-to-r from-[#FAF0F2] via-[#FFF7F8] to-[#FAF0F2] py-3.5 border-t border-rose-200/60 overflow-hidden">
+        <div className="flex w-max animate-marquee">
+          {(["a", "b"] as const).map((trackKey) => (
+            <div key={trackKey} className="flex shrink-0 items-center gap-10 pr-10 whitespace-nowrap text-xs font-semibold tracking-wider uppercase">
+              {[
+                "✦ Agendamento Online 24h na Bio",
+                "✦ Sinal Anti-Furo no PIX (0% de taxa)",
+                "✦ Link Direto no Google Maps",
+                "✦ Controle de Comissões da Equipe",
+                "✦ Alerta de Estoque Mínimo",
+                "✦ Mural de Avaliações 5 Estrelas",
+                "✦ Agendamento Online 24h na Bio",
+                "✦ Sinal Anti-Furo no PIX (0% de taxa)",
+                "✦ Link Direto no Google Maps",
+                "✦ Controle de Comissões da Equipe",
+                "✦ Alerta de Estoque Mínimo",
+                "✦ Mural de Avaliações 5 Estrelas",
+              ].map((item, idx) => (
+                <span key={`${trackKey}-${idx}`} className="inline-flex items-center gap-3 text-[#9F4356] shrink-0">
+                  <span>{item}</span>
+                </span>
+              ))}
+            </div>
           ))}
         </div>
       </div>
