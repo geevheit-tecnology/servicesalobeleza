@@ -121,7 +121,7 @@ export default function Login() {
         </div>
 
         <div className="bg-card border border-border rounded-3xl p-5 sm:p-8 shadow-xl">
-          <form onSubmit={handleLogin} className="space-y-5">
+          <form onSubmit={handleLogin} autoComplete="off" className="space-y-5">
             {error && (
               <div className="p-3 bg-red-50 text-red-600 text-sm rounded-xl border border-red-100 text-center animate-in fade-in">
                 {error}
@@ -134,6 +134,8 @@ export default function Login() {
                 <Mail className="w-5 h-5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
+                  name="login_email"
+                  autoComplete="off"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   placeholder="seu@email.com"
@@ -149,6 +151,8 @@ export default function Login() {
                 <Lock className="w-5 h-5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="password"
+                  name="login_password"
+                  autoComplete="new-password"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   placeholder="Sua senha"

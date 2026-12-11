@@ -1931,11 +1931,11 @@ function UsuariosView() {
               </div>
               <div>
                 <label className="text-xs font-medium text-muted-foreground block mb-1">E-mail Corporativo</label>
-                <input value={drawerUser.email} onChange={e => setDrawerUser({...drawerUser, email: e.target.value})} type="email" className="w-full h-10 rounded-lg border border-border px-3 text-sm bg-background outline-none focus:border-primary transition-colors" />
+                <input name="admin_user_email" autoComplete="off" value={drawerUser.email} onChange={e => setDrawerUser({...drawerUser, email: e.target.value})} type="email" className="w-full h-10 rounded-lg border border-border px-3 text-sm bg-background outline-none focus:border-primary transition-colors" />
               </div>
               <div>
                 <label className="text-xs font-medium text-muted-foreground block mb-1">{drawerUser.id ? "Nova senha (opcional)" : "Senha temporária"}</label>
-                <input value={drawerUser.password || ""} onChange={e => setDrawerUser({...drawerUser, password: e.target.value})} type="password" className="w-full h-10 rounded-lg border border-border px-3 text-sm bg-background outline-none focus:border-primary transition-colors" />
+                <input name="admin_user_password" autoComplete="new-password" value={drawerUser.password || ""} onChange={e => setDrawerUser({...drawerUser, password: e.target.value})} type="password" className="w-full h-10 rounded-lg border border-border px-3 text-sm bg-background outline-none focus:border-primary transition-colors" />
               </div>
               <div>
                 <label className="text-xs font-medium text-muted-foreground block mb-1">Cargo / Função (RBAC)</label>

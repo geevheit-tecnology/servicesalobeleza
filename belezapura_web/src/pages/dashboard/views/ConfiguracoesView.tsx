@@ -310,6 +310,8 @@ export function ConfiguracoesView() {
 
         <div className="pt-2 border-t border-border space-y-3">
           <input
+            name="cancelReason"
+            autoComplete="off"
             value={cancelReason}
             onChange={e => setCancelReason(e.target.value)}
             placeholder="Motivo opcional do cancelamento ou reembolso..."
@@ -375,8 +377,8 @@ export function ConfiguracoesView() {
         {secMsg && <p role="status" className="p-3 rounded-xl bg-secondary border border-border text-xs">{secMsg}</p>}
 
         <div className="grid sm:grid-cols-3 gap-2">
-          <input type="password" value={curPass} onChange={e => setCurPass(e.target.value)} placeholder="Senha atual" className="h-10 rounded-xl border border-border px-3 text-xs bg-background" />
-          <input type="password" value={newPass} onChange={e => setNewPass(e.target.value)} placeholder="Nova senha (mín. 8)" className="h-10 rounded-xl border border-border px-3 text-xs bg-background" />
+          <input type="password" name="salon_current_password" autoComplete="new-password" value={curPass} onChange={e => setCurPass(e.target.value)} placeholder="Senha atual" className="h-10 rounded-xl border border-border px-3 text-xs bg-background" />
+          <input type="password" name="salon_new_password" autoComplete="new-password" value={newPass} onChange={e => setNewPass(e.target.value)} placeholder="Nova senha (mín. 8)" className="h-10 rounded-xl border border-border px-3 text-xs bg-background" />
           <Button
             type="button"
             variant="outline"
@@ -428,7 +430,7 @@ export function ConfiguracoesView() {
           )}
           {mfaEnabled && (
             <div className="flex flex-wrap gap-2 items-center">
-              <input type="password" value={mfaDisablePass} onChange={e => setMfaDisablePass(e.target.value)} placeholder="Senha atual" className="h-9 rounded-lg border border-border px-3 text-xs bg-background" />
+              <input type="password" name="mfa_disable_password" autoComplete="new-password" value={mfaDisablePass} onChange={e => setMfaDisablePass(e.target.value)} placeholder="Senha atual" className="h-9 rounded-lg border border-border px-3 text-xs bg-background" />
               <input value={mfaCode} onChange={e => setMfaCode(e.target.value.replace(/\D/g, ""))} maxLength={6} placeholder="Código 2FA" className="h-9 rounded-lg border border-border px-3 text-xs font-mono bg-background w-28" />
               <Button
                 type="button"
