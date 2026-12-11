@@ -17,6 +17,7 @@ const RefundPolicy = lazy(() => import("@/pages/RefundPolicy"));
 const ResetPassword = lazy(() => import("@/pages/ResetPassword"));
 const AccountPrivacy = lazy(() => import("@/pages/AccountPrivacy"));
 const Contact = lazy(() => import("@/pages/Contact"));
+const Orcamento = lazy(() => import("@/pages/Orcamento"));
 const Marketplace = lazy(() => import("@/pages/Marketplace"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
@@ -58,6 +59,7 @@ export default function App() {
           <Route path="/recuperar-senha" element={<ResetPassword />} />
           <Route path="/minha-conta/privacidade" element={<AccountPrivacy />} />
           <Route path="/contato" element={<Contact />} />
+          <Route path="/orcamento" element={<Orcamento />} />
           <Route path="/login" element={<Login />} />
           <Route path="/admin" element={<SalonDashboard />} />
           <Route path="/superadmin" element={<SuperAdmin />} />

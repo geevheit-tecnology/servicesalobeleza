@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { 
   CheckCircle2, 
   Smartphone, 
@@ -12,6 +13,7 @@ import { Button, Badge, Card } from "@/components/ui";
 import { api } from "@/lib/api";
 
 export function ChatbotWhatsAppView() {
+  const navigate = useNavigate();
   const [usage, setUsage] = useState<{ enabled: boolean; limit: number; used: number; remaining: number; month: string; plan: string; subscriptionStatus: string } | null>(null);
   const [usageError, setUsageError] = useState("");
 
@@ -224,9 +226,17 @@ export function ChatbotWhatsAppView() {
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {usage && usage.limit <= 0
-                      ? "Nos planos Essencial e Studio você envia avisos e comprovantes com 1 clique pela agenda (via WhatsApp Web/App, sem custo). No plano Elite você conta com franquia mensal para automação."
-                      : "Entre em contato com o suporte LotusControl para solicitar a ativação técnica e o pareamento da sua rota de envio."}
+                      ? "Nos planos Essencial e Studio você envia avisos e comprovantes com 1 clique pela agenda (via WhatsApp Web/App, sem custo). Você também pode contratar o adicional de WhatsApp com IA ou migrar para o plano Elite."
+                      : "Solicite a ativação técnica e o pareamento da sua rota de envio com a equipe LotusControl."}
                   </p>
+                  <div className="pt-1">
+                    <Button
+                      size="sm"
+                      onClick={() => navigate("/orcamento?tipo=whatsapp_ai")}
+                    >
+                      Solicitar WhatsApp com IA (Orçamento)
+                    </Button>
+                  </div>
                 </div>
               )}
             </Card>

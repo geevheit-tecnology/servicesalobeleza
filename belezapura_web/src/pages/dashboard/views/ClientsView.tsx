@@ -181,7 +181,7 @@ export function ClientsView() {
   };
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="w-full max-w-6xl mx-auto p-4 sm:p-6 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="font-serif text-2xl font-medium">CRM e Fidelização</h1>
@@ -211,8 +211,8 @@ export function ClientsView() {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+        <div className="lg:col-span-2 min-w-0 space-y-4">
           {showForm && (
             <div className="bg-card border border-border rounded-2xl p-5 shadow-sm relative animate-in fade-in zoom-in-95">
               <div className="flex items-center justify-between mb-4">

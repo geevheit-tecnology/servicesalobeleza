@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
-  UserCheck, Plus, X, Edit3, Trash2, XCircle, Camera
+  UserCheck, Plus, X, Edit3, Trash2, XCircle, Camera, UserPlus, Minus
 } from "lucide-react";
 import { Button, Badge, Avatar } from "@/components/ui";
 
 export function ProfissionaisView() {
+  const navigate = useNavigate();
   const [data, setData] = useState<any[]>([]);
   const [selected, setSelected] = useState<any | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -13,7 +15,14 @@ export function ProfissionaisView() {
   const [tab, setTab] = useState<"agenda" | "faturamento" | "comissoes" | "avaliacoes">("agenda");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
-  const [planInfo, setPlanInfo] = useState<{ name: string; maxProfessionals: number } | null>(null);
+  const [planInfo, setPlanInfo] = useState<{
+    name: string;
+    baseMaxProfessionals: number;
+    extraProfessionals: number;
+    maxProfessionals: number;
+    extraUserPrice: number;
+  } | null>(null);
+  const [extraQty, setExtraQty] = useState<number>(1);
 
   const loadData = () => {
     const token = localStorage.getItem("token");
@@ -27,9 +36,15 @@ export function ProfissionaisView() {
         if (d.subscriptions && d.subscriptions.length > 0) {
           const sub = d.subscriptions.find((s: any) => s.status === "ACTIVE" || s.status === "TRIAL") || d.subscriptions[0];
           if (sub?.plan) {
+            const baseMax = Number(sub.plan.maxProfessionals) || 0;
+            const extras = Number(d.extraProfessionals) || 0;
+            const effectiveMax = baseMax > 0 ? baseMax + extras : 0;
             setPlanInfo({
               name: sub.plan.name,
-              maxProfessionals: sub.plan.maxProfessionals || 0
+              baseMaxProfessionals: baseMax,
+              extraProfessionals: extras,
+              maxProfessionals: effectiveMax,
+              extraUserPrice: Number(d.extraUserPrice) > 0 ? Number(d.extraUserPrice) : 29.90,
             });
           }
         }
@@ -102,8 +117,9 @@ export function ProfissionaisView() {
 
     const isEdit = !!editingId;
 
-    if (!isEdit && planInfo?.maxProfessionals && planInfo.maxProfessionals > 0 && data.length >= planInfo.maxProfessionals) {
-      setErrorMsg(`Limite do seu plano (${planInfo.name || "Básico"}) atingido: máximo de ${planInfo.maxProfessionals} profissional(is).`);
+    const activeCount = data.filter((p) => (p.status || "active") === "active").length;
+    if (!isEdit && planInfo?.maxProfessionals && planInfo.maxProfessionals > 0 && activeCount >= planInfo.maxProfessionals) {
+      setErrorMsg(`Limite do seu plano (${planInfo.name || "Essencial"}) atingido: máximo de ${planInfo.maxProfessionals} profissional(is) ativo(s). Contrate um usuário extra avulso para ampliar o limite.`);
       return;
     }
 
@@ -162,25 +178,44 @@ export function ProfissionaisView() {
     }
   };
 
-  const isLimitReached = planInfo && planInfo.maxProfessionals > 0 && data.length >= planInfo.maxProfessionals;
+  const activeProfessionalsCount = data.filter((p) => (p.status || "active") === "active").length;
+  const isLimitReached = planInfo && planInfo.maxProfessionals > 0 && activeProfessionalsCount >= planInfo.maxProfessionals;
+  const isEssencialPlan = Boolean(planInfo && (planInfo.name.toLowerCase().includes("essencial") || planInfo.baseMaxProfessionals === 1));
+  const extraUnitPrice = planInfo?.extraUserPrice || 29.90;
+  const extraTotal = extraQty * extraUnitPrice;
 
   return (
-    <div className="p-4 sm:p-6 space-y-4 max-w-[1600px] mx-auto">
+    <div className="w-full max-w-6xl mx-auto p-4 sm:p-6 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="font-serif text-2xl font-medium">Equipe & Profissionais</h1>
           {planInfo && (
             <p className="text-xs text-muted-foreground mt-0.5">
-              Plano: <span className="font-semibold text-foreground">{planInfo.name}</span> • {data.length} de {planInfo.maxProfessionals > 0 ? planInfo.maxProfessionals : "Ilimitados"} membros
+              Plano: <span className="font-semibold text-foreground">{planInfo.name}</span> • {activeProfessionalsCount} de {planInfo.maxProfessionals > 0 ? planInfo.maxProfessionals : "Ilimitados"} membros ativos
+              {planInfo.extraProfessionals > 0 && (
+                <span className="text-primary font-medium">
+                  {" "}({planInfo.baseMaxProfessionals} do plano + {planInfo.extraProfessionals} {planInfo.extraProfessionals === 1 ? "extra" : "extras"})
+                </span>
+              )}
             </p>
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {isLimitReached ? (
-            <Badge variant="warning" className="text-xs py-1 px-3">
-              Limite do plano atingido ({data.length}/{planInfo.maxProfessionals})
-            </Badge>
+            <>
+              <Badge variant="warning" className="text-xs py-1 px-3">
+                Limite do plano atingido ({activeProfessionalsCount}/{planInfo.maxProfessionals})
+              </Badge>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => navigate(`/orcamento?tipo=extra_user&quantidade=${extraQty}`)}
+                className="gap-1.5"
+              >
+                <UserPlus className="w-4 h-4" /> Contratar usuário extra
+              </Button>
+            </>
           ) : (
             <Button size="sm" onClick={openNewForm} className="gap-1.5 shadow-sm">
               <Plus className="w-4 h-4" /> Novo profissional
@@ -188,6 +223,73 @@ export function ProfissionaisView() {
           )}
         </div>
       </div>
+
+      {/* Contratação de Usuário Extra Avulso (destaque especial no Plano Essencial) */}
+      {planInfo && planInfo.maxProfessionals > 0 && (isEssencialPlan || isLimitReached) && (
+        <div className="bg-gradient-to-r from-[#FFF7F8] via-card to-[#FAF0F2] dark:from-card dark:to-card border border-primary/25 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px]">
+                Adicional Avulso · Sem mudar de plano
+              </Badge>
+              {planInfo.extraProfessionals > 0 && (
+                <Badge variant="success" className="text-[10px]">
+                  +{planInfo.extraProfessionals} {planInfo.extraProfessionals === 1 ? "extra ativo" : "extras ativos"}
+                </Badge>
+              )}
+            </div>
+            <h3 className="font-serif text-base sm:text-lg font-semibold text-foreground">
+              Precisa de mais profissionais no plano {planInfo.name}?
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              Contrate usuários extras avulsos por{" "}
+              <strong className="text-foreground">
+                R$ {extraUnitPrice.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/mês
+              </strong>{" "}
+              cada, mantendo seu plano atual. Assim que aprovado, seu limite de profissionais é ampliado automaticamente.
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+            <div className="flex items-center justify-between sm:justify-start gap-2 bg-background border border-border rounded-xl px-2.5 py-1.5">
+              <span className="text-xs text-muted-foreground mr-1">Qtd:</span>
+              <button
+                type="button"
+                aria-label="Diminuir quantidade"
+                onClick={() => setExtraQty((q) => Math.max(1, q - 1))}
+                className="w-7 h-7 rounded-lg bg-secondary hover:bg-muted flex items-center justify-center cursor-pointer"
+              >
+                <Minus className="w-3.5 h-3.5" />
+              </button>
+              <span className="w-8 text-center text-sm font-bold">{extraQty}</span>
+              <button
+                type="button"
+                aria-label="Aumentar quantidade"
+                onClick={() => setExtraQty((q) => Math.min(50, q + 1))}
+                className="w-7 h-7 rounded-lg bg-secondary hover:bg-muted flex items-center justify-center cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="text-left sm:text-right px-1">
+              <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Valor adicional</div>
+              <div className="font-serif text-lg font-bold text-primary leading-tight">
+                + R$ {extraTotal.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/mês
+              </div>
+            </div>
+
+            <Button
+              size="sm"
+              onClick={() => navigate(`/orcamento?tipo=extra_user&quantidade=${extraQty}`)}
+              className="gap-1.5 min-h-10 font-semibold"
+            >
+              <UserPlus className="w-4 h-4" />
+              Contratar {extraQty} {extraQty === 1 ? "extra" : "extras"}
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Form Drawer */}
       {showForm && (

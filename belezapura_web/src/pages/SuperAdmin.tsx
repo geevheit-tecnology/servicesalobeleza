@@ -18,6 +18,7 @@ const NAV = [
   { id: "overview", label: "Visão geral", icon: LayoutDashboard },
   { id: "saloes", label: "Salões", icon: Store },
   { id: "assinaturas", label: "Assinaturas", icon: CreditCard },
+  { id: "solicitacoes", label: "Solicitações Avulsas", icon: Sparkles },
   { id: "planos", label: "Planos", icon: Package },
   { id: "pagamentos", label: "Pagamentos", icon: CreditCard },
   { id: "usuarios", label: "Usuários & Permissões", icon: Users },
@@ -1996,6 +1997,8 @@ function ConfiguracoesAdminView({ onSettingsChanged }: { onSettingsChanged?: () 
     supportEmail: "geevheittecnology@gmail.com",
     pixKey: "",
     pixName: "Geevheith Technology",
+    extraUserPrice: 29.9,
+    adminWhatsapp: "",
   });
   const [pixType, setPixType] = useState<"cpf" | "cnpj" | "email" | "celular" | "aleatoria">("cnpj");
 
@@ -2028,6 +2031,8 @@ function ConfiguracoesAdminView({ onSettingsChanged }: { onSettingsChanged?: () 
           supportEmail: data.supportEmail || "geevheittecnology@gmail.com",
           pixKey: data.pixKey || "",
           pixName: data.pixName || data.platformName || "LotusControl",
+          extraUserPrice: typeof data.extraUserPrice === "number" && data.extraUserPrice > 0 ? data.extraUserPrice : 29.9,
+          adminWhatsapp: data.adminWhatsapp || "",
         });
         setTrialData(prev => ({
           ...prev,
@@ -2262,7 +2267,49 @@ function ConfiguracoesAdminView({ onSettingsChanged }: { onSettingsChanged?: () 
         </div>
       </div>
 
-      {/* Card 3: Dados Institucionais da Plataforma */}
+      {/* Card 3: Adicionais Avulsos & Alertas */}
+      <div className="bg-card border border-border rounded-3xl p-6 space-y-4 shadow-2xs">
+        <div>
+          <Badge variant="outline" className="mb-1.5">Usuários Extras & Notificações</Badge>
+          <h3 className="font-serif text-lg font-bold text-foreground">Preço do Usuário Extra & Alerta WhatsApp</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Define o valor mensal cobrado por cada profissional extra avulso (exibido no painel Essencial e na página /orcamento) e o WhatsApp do administrador para receber avisos automáticos.
+          </p>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label className="text-xs font-semibold text-foreground block mb-1">
+              Preço por usuário extra avulso (R$/mês)
+            </label>
+            <input
+              type="number"
+              min={0}
+              step="0.01"
+              value={platformData.extraUserPrice}
+              onChange={(e) => setPlatformData({ ...platformData, extraUserPrice: Math.max(0, parseFloat(e.target.value) || 0) })}
+              className="w-full h-11 rounded-xl border border-border px-3.5 text-sm font-bold outline-none focus:border-primary bg-background"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-foreground block mb-1">
+              WhatsApp do Administrador (alertas de solicitações)
+            </label>
+            <input
+              value={platformData.adminWhatsapp}
+              onChange={(e) => setPlatformData({ ...platformData, adminWhatsapp: e.target.value })}
+              placeholder="Ex.: 11999999999 (opcional)"
+              className="w-full h-11 rounded-xl border border-border px-3.5 text-sm outline-none focus:border-primary bg-background"
+            />
+          </div>
+        </div>
+        <div className="flex justify-end">
+          <Button size="sm" onClick={handleSave} disabled={saving}>
+            {saving ? "Salvando..." : "Salvar Adicionais e Alertas"}
+          </Button>
+        </div>
+      </div>
+
+      {/* Card 4: Dados Institucionais da Plataforma */}
       <div className="bg-card border border-border rounded-3xl p-6 space-y-4 shadow-2xs">
         <h3 className="font-serif text-lg font-bold text-foreground">Dados Institucionais da Plataforma</h3>
         <div className="grid sm:grid-cols-3 gap-4">
@@ -2536,12 +2583,198 @@ function decodeToken(token: string): Record<string, any> | null {
   }
 }
 
+function AddonRequestsView({ requests, onRefresh }: { requests: any[]; onRefresh: () => void }) {
+  const [filterStatus, setFilterStatus] = useState<"all" | "pending" | "in_progress" | "completed">("all");
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const items = Array.isArray(requests) ? requests : [];
+  const filtered = filterStatus === "all" ? items : items.filter((r) => r.status === filterStatus);
+
+  const pendingCount = items.filter((r) => r.status === "pending").length;
+  const inProgressCount = items.filter((r) => r.status === "in_progress").length;
+  const completedCount = items.filter((r) => r.status === "completed").length;
+
+  const statusMeta: Record<string, { label: string; variant: "warning" | "info" | "success" }> = {
+    pending: { label: "Pendente", variant: "warning" },
+    in_progress: { label: "Em atendimento", variant: "info" },
+    completed: { label: "Concluído", variant: "success" },
+  };
+
+  const handleStatusUpdate = async (id: string, status: "pending" | "in_progress" | "completed") => {
+    setUpdatingId(id);
+    setFeedback(null);
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:3050"}/api/superadmin/addon-requests/${id}/status`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "Erro ao atualizar status.");
+      }
+      if (data.appliedExtras > 0) {
+        setFeedback(`Solicitação concluída! +${data.appliedExtras} usuário(s) extra(s) adicionado(s) automaticamente ao limite do salão.`);
+      } else {
+        setFeedback("Status da solicitação atualizado com sucesso.");
+      }
+      onRefresh();
+    } catch (e: any) {
+      alert(e.message || "Falha ao atualizar status.");
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  return (
+    <div className="p-4 sm:p-6 space-y-6 max-w-6xl mx-auto">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-foreground">
+            Solicitações Avulsas & Orçamentos
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+            Pedidos de usuários extras avulsos e WhatsApp com IA enviados pelos clientes. Ao concluir um pedido de usuário extra vinculado a um salão, o limite é atualizado automaticamente.
+          </p>
+        </div>
+        <Button variant="outline" size="sm" onClick={onRefresh}>
+          ↻ Atualizar lista
+        </Button>
+      </div>
+
+      {feedback && (
+        <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-medium flex items-center justify-between">
+          <span>✓ {feedback}</span>
+          <button onClick={() => setFeedback(null)} className="underline text-xs ml-3 cursor-pointer">Fechar</button>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <StatCard label="Pendentes" value={String(pendingCount)} sub="Aguardando contato inicial" icon={Clock} color="amber" />
+        <StatCard label="Em atendimento" value={String(inProgressCount)} sub="Em negociação ou ativação" icon={Sparkles} color="sky" />
+        <StatCard label="Concluídas" value={String(completedCount)} sub="Adicionais liberados" icon={CheckCircle} color="emerald" />
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {([
+          ["all", `Todas (${items.length})`],
+          ["pending", `Pendentes (${pendingCount})`],
+          ["in_progress", `Em atendimento (${inProgressCount})`],
+          ["completed", `Concluídas (${completedCount})`],
+        ] as const).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setFilterStatus(key)}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+              filterStatus === key
+                ? "bg-primary text-white border-primary"
+                : "bg-card text-muted-foreground border-border hover:text-foreground"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="bg-card border border-border rounded-3xl p-10 text-center space-y-2">
+          <Sparkles className="w-8 h-8 text-muted-foreground mx-auto opacity-50" />
+          <div className="font-medium text-sm text-foreground">Nenhuma solicitação encontrada</div>
+          <p className="text-xs text-muted-foreground">
+            Quando um cliente solicitar usuário extra avulso ou WhatsApp com IA em /orcamento, o pedido aparecerá aqui automaticamente.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((req) => {
+            const meta = statusMeta[req.status] || statusMeta.pending;
+            const isExtraUser = req.addonType === "extra_user";
+            return (
+              <div key={req.id} className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant={meta.variant}>{meta.label}</Badge>
+                      <Badge variant="outline" className="text-[11px]">
+                        {isExtraUser ? `Usuário Extra (x${req.quantity || 1})` : "WhatsApp com IA"}
+                      </Badge>
+                      {req.currentPlan && (
+                        <Badge variant="outline" className="text-[11px]">
+                          Plano: {req.currentPlan}
+                        </Badge>
+                      )}
+                      {req.appliedAt && (
+                        <Badge variant="success" className="text-[10px]">
+                          Limite aplicado ao salão
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="font-semibold text-sm sm:text-base text-foreground">
+                      {req.clientName} <span className="text-muted-foreground font-normal">• {req.companyName}</span>
+                    </div>
+                    <div className="text-xs text-muted-foreground flex flex-wrap gap-x-4 gap-y-1">
+                      <span>Contato: <strong className="text-foreground">{req.contact}</strong></span>
+                      <span>
+                        Data/Hora:{" "}
+                        <strong className="text-foreground">
+                          {req.createdAt ? new Date(req.createdAt).toLocaleString("pt-BR") : "—"}
+                        </strong>
+                      </span>
+                      {isExtraUser && Number(req.totalPrice) > 0 && (
+                        <span>
+                          Adicional:{" "}
+                          <strong className="text-primary">
+                            R$ {Number(req.totalPrice).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/mês
+                          </strong>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                    {(["pending", "in_progress", "completed"] as const).map((st) => (
+                      <Button
+                        key={st}
+                        size="sm"
+                        variant={req.status === st ? "primary" : "outline"}
+                        disabled={updatingId === req.id || req.status === st}
+                        onClick={() => handleStatusUpdate(req.id, st)}
+                        className="text-xs h-8"
+                      >
+                        {st === "pending" ? "Pendente" : st === "in_progress" ? "Em atendimento" : "Concluído"}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+
+                {req.notes && (
+                  <div className="p-3 rounded-xl bg-muted/40 border border-border/60 text-xs text-muted-foreground">
+                    <span className="font-semibold text-foreground">Observações: </span>
+                    {req.notes}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function SuperAdmin() {
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState("overview");
   const [overviewData, setOverviewData] = useState<any>(null);
   const [salonsData, setSalonsData] = useState<any[]>([]);
   const [plansData, setPlansData] = useState<any[]>([]);
+  const [addonRequestsData, setAddonRequestsData] = useState<any[]>([]);
   const [adminNotifications, setAdminNotifications] = useState<AppNotification[]>([]);
   const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
   const [adminName, setAdminName] = useState("Administrador");
@@ -2564,21 +2797,41 @@ export default function SuperAdmin() {
     const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:3050';
 
     try {
-      const [ovRes, salRes, plRes] = await Promise.all([
+      const [ovRes, salRes, plRes, addonRes] = await Promise.all([
         fetch(`${apiBase}/api/superadmin/overview`, { headers, cache: "no-store" }),
         fetch(`${apiBase}/api/superadmin/salons`, { headers, cache: "no-store" }),
         fetch(`${apiBase}/api/superadmin/plans`, { headers, cache: "no-store" }),
+        fetch(`${apiBase}/api/superadmin/addon-requests`, { headers, cache: "no-store" }),
       ]);
       if (ovRes.status === 401 || ovRes.status === 403) {
         navigate('/login', { replace: true });
         return;
       }
       if (ovRes.ok) setOverviewData(await ovRes.json());
+      const alerts: AppNotification[] = [];
+      if (addonRes.ok) {
+        const aData = await addonRes.json();
+        const reqList = Array.isArray(aData) ? aData : [];
+        setAddonRequestsData(reqList);
+        reqList
+          .filter((r: any) => r.status === "pending")
+          .slice(0, 10)
+          .forEach((r: any) => {
+            const itemLabel = r.addonType === "extra_user" ? `Usuário Extra (x${r.quantity || 1})` : "WhatsApp com IA";
+            alerts.push({
+              id: `addon-req-${r.id}`,
+              title: `Nova solicitação avulsa: ${itemLabel}`,
+              description: `${r.clientName} (${r.companyName}) · Plano ${r.currentPlan || "Não informado"}`,
+              time: r.createdAt ? new Date(r.createdAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : undefined,
+              tone: "warning",
+              onClick: () => setActiveSection("solicitacoes"),
+            });
+          });
+      }
       if (salRes.ok) {
         const sData = await salRes.json();
         const list = Array.isArray(sData) ? sData : [];
         setSalonsData(list);
-        const alerts: AppNotification[] = [];
         list.forEach((s: any) => {
           const st = String(s.status || "").toUpperCase();
           if (st === "LATE" || st === "EXPIRED") {
@@ -2591,8 +2844,8 @@ export default function SuperAdmin() {
             });
           }
         });
-        setAdminNotifications(alerts);
       }
+      setAdminNotifications(alerts);
       if (plRes.ok) {
         const pData = await plRes.json();
         setPlansData(Array.isArray(pData) ? pData : []);
@@ -2639,6 +2892,7 @@ export default function SuperAdmin() {
         return <SaloesView salonsData={salonsData} plansData={plansData} onRefresh={refreshAllData} />;
       case "unidades": return <UnidadesView />;
       case "assinaturas": return <AssinaturasView />;
+      case "solicitacoes": return <AddonRequestsView requests={addonRequestsData} onRefresh={refreshAllData} />;
       case "planos": return <PlanosView onPlansChanged={refreshAllData} />;
       case "pagamentos": return <PagamentosView />;
       case "usuarios": return <UsuariosView />;

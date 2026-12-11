@@ -561,7 +561,7 @@ export default function ClientView() {
     const mapsUrl = addressText ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${salonData.name}, ${addressText}`)}` : null;
 
     return (
-      <div className="min-h-screen bg-stone-50 dark:bg-zinc-950 font-sans text-foreground selection:bg-primary/20 flex flex-col scroll-smooth">
+      <div className="min-h-screen w-full overflow-x-clip bg-stone-50 dark:bg-zinc-950 font-sans text-foreground selection:bg-primary/20 flex flex-col scroll-smooth">
         
         {/* ======================================================== */}
         {/* 1. NAVBAR FIXA / CABEÇALHO SUPERIOR                      */}

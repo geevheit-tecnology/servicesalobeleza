@@ -91,35 +91,51 @@ func GetSalonDetails(c *gin.Context) {
 	var sysSettings db.SystemSettings
 	_ = db.DB.First(&sysSettings).Error
 
+	extraUserPrice := sysSettings.ExtraUserPrice
+	if extraUserPrice <= 0 {
+		extraUserPrice = defaultExtraUserPrice
+	}
+	baseMaxProfessionals := 0
+	if sub.Plan != nil {
+		baseMaxProfessionals = sub.Plan.MaxProfessionals
+	}
+	effectiveMaxProfessionals := baseMaxProfessionals
+	if baseMaxProfessionals > 0 {
+		effectiveMaxProfessionals = baseMaxProfessionals + salon.ExtraProfessionals
+	}
+
 	resMap := gin.H{
 		"reviewsRaw": salon.ReviewsRaw,
 		"address": salon.Address, "instagram": salon.Instagram, "pixName": salon.PixName,
 		"depositPolicy": salon.DepositPolicy, "depositType": salon.DepositType, "depositValue": salon.DepositValue,
-		"id":              salon.ID,
-		"slug":            salon.Slug,
-		"name":            salon.Name,
-		"document":        salon.Document,
-		"phone":           salon.Phone,
-		"pixKey":          salon.PixKey,
-		"logo":            salon.Logo,
-		"cover":           salon.Cover,
-		"gallery":         salon.Gallery,
-		"mainColor":       salon.MainColor,
-		"scheduleRaw":     salon.ScheduleRaw,
-		"professionals":   salon.Professionals,
-		"services":        salon.Services,
-		"subscriptions":   []db.Subscription{sub},
-		"trialExpired":    trialExpired,
-		"daysRemaining":   daysRemaining,
-		"trialTotalDays":     currentTrialDays(),
-		"platformPixKey":     sysSettings.PixKey,
-		"shopLookEnabled":    salon.ShopLookEnabled,
-		"returnRadarEnabled": salon.ReturnRadarEnabled,
-		"flashFillEnabled":   salon.FlashFillEnabled,
-		"instagramAiEnabled": salon.InstagramAIEnabled,
-		"platformPixName": sysSettings.PixName,
-		"supportEmail":    sysSettings.SupportEmail,
-		"timezone":        salon.Timezone, "blockedDates": salon.BlockedDates,
+		"id":                        salon.ID,
+		"slug":                      salon.Slug,
+		"name":                      salon.Name,
+		"document":                  salon.Document,
+		"phone":                     salon.Phone,
+		"pixKey":                    salon.PixKey,
+		"logo":                      salon.Logo,
+		"cover":                     salon.Cover,
+		"gallery":                   salon.Gallery,
+		"mainColor":                 salon.MainColor,
+		"scheduleRaw":               salon.ScheduleRaw,
+		"professionals":             salon.Professionals,
+		"services":                  salon.Services,
+		"subscriptions":             []db.Subscription{sub},
+		"trialExpired":              trialExpired,
+		"daysRemaining":             daysRemaining,
+		"trialTotalDays":            currentTrialDays(),
+		"platformPixKey":            sysSettings.PixKey,
+		"shopLookEnabled":           salon.ShopLookEnabled,
+		"returnRadarEnabled":        salon.ReturnRadarEnabled,
+		"flashFillEnabled":          salon.FlashFillEnabled,
+		"instagramAiEnabled":        salon.InstagramAIEnabled,
+		"extraProfessionals":        salon.ExtraProfessionals,
+		"effectiveMaxProfessionals": effectiveMaxProfessionals,
+		"extraUserPrice":            extraUserPrice,
+		"platformPixName":           sysSettings.PixName,
+		"supportEmail":              sysSettings.SupportEmail,
+		"timezone":                  salon.Timezone, "blockedDates": salon.BlockedDates,
 	}
 	c.JSON(http.StatusOK, resMap)
 }

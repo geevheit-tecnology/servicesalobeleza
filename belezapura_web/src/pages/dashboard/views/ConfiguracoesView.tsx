@@ -250,6 +250,26 @@ export function ConfiguracoesView() {
             {billing.subscription.cancelAtPeriodEnd && (
               <div className="text-amber-700 font-medium">Cancelamento agendado para o fim do ciclo atual (sem novas cobranças).</div>
             )}
+            <div className="pt-2 flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => navigate("/orcamento?tipo=extra_user")}
+                className="text-xs"
+              >
+                + Contratar usuário extra avulso
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => navigate("/orcamento?tipo=whatsapp_ai")}
+                className="text-xs"
+              >
+                Solicitar WhatsApp com IA
+              </Button>
+            </div>
           </div>
         )}
 

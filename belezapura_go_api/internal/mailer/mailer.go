@@ -193,6 +193,71 @@ func SendAccountDeleted(to, name string) {
 	})
 }
 
+func SendAddonRequestAdminNotification(to, clientName, companyName, contact, currentPlan, itemLabel string, quantity int, totalPrice float64, notes string, createdAt time.Time) {
+	priceLine := "Sob orçamento"
+	if totalPrice > 0 {
+		priceLine = fmt.Sprintf("R$ %.2f/mês", totalPrice)
+	}
+	notesLine := strings.TrimSpace(notes)
+	if notesLine == "" {
+		notesLine = "Nenhuma observação informada."
+	}
+	SendAsync(Email{
+		To:      to,
+		Subject: fmt.Sprintf("[LotusControl] Nova solicitação avulsa: %s — %s", itemLabel, companyName),
+		Text: fmt.Sprintf(
+			"Nova solicitação de adicional registrada no LotusControl!\n\n"+
+				"Cliente: %s\n"+
+				"Empresa/Salão: %s\n"+
+				"Contato: %s\n"+
+				"Plano atual: %s\n"+
+				"Item solicitado: %s\n"+
+				"Quantidade: %d\n"+
+				"Valor adicional estimado: %s\n"+
+				"Data/Hora: %s\n"+
+				"Observações: %s\n\n"+
+				"Acesse o painel SuperAdmin > Solicitações Avulsas para atender e atualizar o status.",
+			clientName, companyName, contact, currentPlan, itemLabel, quantity, priceLine, createdAt.Format("02/01/2006 15:04"), notesLine,
+		),
+	})
+}
+
+func SendAddonRequestClientConfirmation(to, clientName, companyName, itemLabel string, quantity int, totalPrice float64) {
+	priceLine := "Sob orçamento (nossa equipe enviará a proposta)"
+	if totalPrice > 0 {
+		priceLine = fmt.Sprintf("R$ %.2f/mês", totalPrice)
+	}
+	SendAsync(Email{
+		To:      to,
+		Subject: fmt.Sprintf("Recebemos seu pedido de orçamento: %s — LotusControl", itemLabel),
+		Text: fmt.Sprintf(
+			"Olá, %s!\n\nRecebemos sua solicitação de adicional para %s no LotusControl.\n\n"+
+				"Item solicitado: %s\n"+
+				"Quantidade: %d\n"+
+				"Valor adicional estimado: %s\n"+
+				"Status atual: Pendente\n\n"+
+				"Nossa equipe já foi notificada e entrará em contato em breve. Você também pode acompanhar o andamento pelo sino de notificações do seu painel.\n\nEquipe LotusControl",
+			clientName, companyName, itemLabel, quantity, priceLine,
+		),
+	})
+}
+
+func SendAddonRequestClientStatusUpdate(to, clientName, companyName, itemLabel, statusLabel string, quantity int, appliedExtras int) {
+	extraInfo := ""
+	if appliedExtras > 0 {
+		extraInfo = fmt.Sprintf("\nÓtima notícia: +%d usuário(s) extra(s) já foram adicionados automaticamente ao limite da sua equipe no painel!\n", appliedExtras)
+	}
+	SendAsync(Email{
+		To:      to,
+		Subject: fmt.Sprintf("Atualização do seu orçamento (%s): %s — LotusControl", itemLabel, statusLabel),
+		Text: fmt.Sprintf(
+			"Olá, %s!\n\nO status da sua solicitação de %s (x%d) para %s foi atualizado para: %s.\n%s\n"+
+				"Qualquer dúvida, nossa equipe está à disposição.\n\nEquipe LotusControl",
+			clientName, itemLabel, quantity, companyName, statusLabel, extraInfo,
+		),
+	})
+}
+
 // NotifySecurityAlert envia alertas estruturados de eventos críticos (ex: lockout repetido, erro 5xx, webhook inválido) para um webhook de monitoramento (Slack/Discord/PagerDuty), se configurado.
 func NotifySecurityAlert(event, detail string) {
 	webhookURL := strings.TrimSpace(os.Getenv("SECURITY_ALERT_WEBHOOK_URL"))

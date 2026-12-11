@@ -262,6 +262,34 @@ export function PlanCatalog({
           ))}
         </div>
 
+        <div className="rounded-2xl border border-[#EFE4E6] bg-white/90 p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xs">
+          <div className="text-center sm:text-left space-y-1">
+            <h3 className="font-serif text-lg font-bold text-[#1F1A1C]">
+              Precisa de usuário extra avulso ou WhatsApp com IA?
+            </h3>
+            <p className="text-xs text-[#6E6266]">
+              No plano Essencial você pode contratar profissionais extras sem mudar de plano, ou solicitar o adicional de WhatsApp com IA sob orçamento.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2 shrink-0">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate("/orcamento?tipo=extra_user")}
+              className="border-rose-200 text-[#9F4356] hover:bg-rose-50"
+            >
+              Usuário extra avulso
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => navigate("/orcamento?tipo=whatsapp_ai")}
+              className="bg-gradient-to-r from-[#C86D7D] to-[#B55969] text-white border-0"
+            >
+              Orçar WhatsApp com IA
+            </Button>
+          </div>
+        </div>
+
         <p className="text-xs text-center text-[#6E6266]">
           Automação de WhatsApp e assistente automatizado (Bot IA) dependem de plano compatível, ativação técnica prévia com o suporte e estão sujeitos à franquia contratada. Respostas automatizadas por IA têm caráter auxiliar e podem apresentar limitações, devendo ser supervisionadas pelo estabelecimento. Repasses bancários automatizados e multiunidades não estão incluídos nesta versão.
         </p>

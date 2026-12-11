@@ -188,6 +188,7 @@ func GetSalons(c *gin.Context) {
 			"flashFillEnabled":     s.FlashFillEnabled,
 			"instagramAiEnabled":   s.InstagramAIEnabled,
 			"marketplaceListed":    s.MarketplaceListed,
+			"extraProfessionals":   s.ExtraProfessionals,
 		})
 	}
 
@@ -251,6 +252,7 @@ func UpdateSalon(c *gin.Context) {
 		FlashFillEnabled     *bool   `json:"flashFillEnabled"`
 		InstagramAIEnabled   *bool   `json:"instagramAiEnabled"`
 		MarketplaceListed    *bool   `json:"marketplaceListed"`
+		ExtraProfessionals   *int    `json:"extraProfessionals"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Dados inválidos."})
@@ -285,6 +287,11 @@ func UpdateSalon(c *gin.Context) {
 		}
 		if body.InstagramAIEnabled != nil {
 			if err := tx.Model(&salon).Update("instagram_ai_enabled", *body.InstagramAIEnabled).Error; err != nil {
+				return err
+			}
+		}
+		if body.ExtraProfessionals != nil && *body.ExtraProfessionals >= 0 {
+			if err := tx.Model(&salon).Update("extra_professionals", *body.ExtraProfessionals).Error; err != nil {
 				return err
 			}
 		}
@@ -503,6 +510,8 @@ func ensureSystemSettingsColumns() {
 	}
 	_ = db.DB.Exec("ALTER TABLE system_settings ADD COLUMN IF NOT EXISTS pix_key text NOT NULL DEFAULT ''").Error
 	_ = db.DB.Exec("ALTER TABLE system_settings ADD COLUMN IF NOT EXISTS pix_name text NOT NULL DEFAULT ''").Error
+	_ = db.DB.Exec("ALTER TABLE system_settings ADD COLUMN IF NOT EXISTS extra_user_price decimal(10,2) NOT NULL DEFAULT 29.90").Error
+	_ = db.DB.Exec("ALTER TABLE system_settings ADD COLUMN IF NOT EXISTS admin_whatsapp text NOT NULL DEFAULT ''").Error
 }
 
 func GetSettings(c *gin.Context) {
@@ -530,9 +539,11 @@ func UpdateSettings(c *gin.Context) {
 		SupportEmail        *string `json:"supportEmail"`
 		TrialDays           *int    `json:"trialDays"`
 		DefaultPlanID       *string `json:"defaultPlanId"`
-		PixKey              *string `json:"pixKey"`
-		PixName             *string `json:"pixName"`
-		ApplyToActiveTrials *bool   `json:"applyToActiveTrials"`
+		PixKey              *string  `json:"pixKey"`
+		PixName             *string  `json:"pixName"`
+		ExtraUserPrice      *float64 `json:"extraUserPrice"`
+		AdminWhatsApp       *string  `json:"adminWhatsapp"`
+		ApplyToActiveTrials *bool    `json:"applyToActiveTrials"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Dados de configuração inválidos."})
@@ -593,6 +604,16 @@ func UpdateSettings(c *gin.Context) {
 			}
 		}
 		updates["pix_key"] = cleanKey
+	}
+	if body.ExtraUserPrice != nil {
+		if *body.ExtraUserPrice < 0 || math.IsNaN(*body.ExtraUserPrice) || math.IsInf(*body.ExtraUserPrice, 0) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Preço do usuário extra inválido."})
+			return
+		}
+		updates["extra_user_price"] = math.Round(*body.ExtraUserPrice*100) / 100
+	}
+	if body.AdminWhatsApp != nil {
+		updates["admin_whatsapp"] = strings.TrimSpace(*body.AdminWhatsApp)
 	}
 
 	if err := db.DB.Model(&settings).Updates(updates).Error; err != nil {

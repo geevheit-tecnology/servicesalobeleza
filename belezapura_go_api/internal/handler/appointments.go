@@ -381,12 +381,13 @@ func ensureProfessionalCapacity(tx *gorm.DB, salonID, exclude string) error {
 		return bookingError{503, "Plano indisponível."}
 	}
 	if sub.Plan.MaxProfessionals > 0 {
+		effectiveMax := sub.Plan.MaxProfessionals + salon.ExtraProfessionals
 		var n int64
 		if err := tx.Model(&db.Professional{}).Where("salon_id = ? AND status = ? AND id::text <> ?", salonID, "active", exclude).Count(&n).Error; err != nil {
 			return err
 		}
-		if n >= int64(sub.Plan.MaxProfessionals) {
-			return bookingError{403, fmt.Sprintf("O plano permite até %d profissionais ativos.", sub.Plan.MaxProfessionals)}
+		if n >= int64(effectiveMax) {
+			return bookingError{403, fmt.Sprintf("O plano permite até %d profissionais ativos.", effectiveMax)}
 		}
 	}
 	return nil

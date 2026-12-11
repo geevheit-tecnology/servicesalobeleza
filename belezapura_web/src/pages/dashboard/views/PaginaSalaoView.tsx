@@ -23,29 +23,6 @@ export function PaginaSalaoView() {
   const [cover, setCover] = useState<string>("");
   const [gallery, setGallery] = useState<string[]>([]);
   const [successMsg, setSuccessMsg] = useState("");
-  const [shopLookItems, setShopLookItems] = useState<any[]>([]);
-  const [shopLookTitle, setShopLookTitle] = useState("");
-  const [shopLookDesc, setShopLookDesc] = useState("");
-  const [shopLookImage, setShopLookImage] = useState("");
-  const [shopLookServiceId, setShopLookServiceId] = useState("");
-  const [shopLookProId, setShopLookProId] = useState("");
-  const [savingLook, setSavingLook] = useState(false);
-
-  const loadShopLook = () => {
-    const token = localStorage.getItem('token');
-    fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3050'}/api/salon/shop-look`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    })
-      .then(r => r.json())
-      .then(res => {
-        if (res?.enabled && Array.isArray(res.items)) {
-          setShopLookItems(res.items);
-        } else {
-          setShopLookItems([]);
-        }
-      })
-      .catch(() => setShopLookItems([]));
-  };
 
   const loadSalon = () => {
     setLoading(true);
@@ -70,9 +47,6 @@ export function PaginaSalaoView() {
           }
         } else {
           setGallery([]);
-        }
-        if (d.shopLookEnabled) {
-          loadShopLook();
         }
       })
       .catch(console.error)
@@ -158,19 +132,20 @@ export function PaginaSalaoView() {
   const publicUrl = `${window.location.origin}/agendar/${slug}`;
 
   return (
-    <div className="p-4 sm:p-6 space-y-5 max-w-[1600px] mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="font-serif text-2xl font-medium">Página do Salão</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
+    <div className="w-full max-w-6xl mx-auto px-4 py-5 sm:px-6 sm:py-6 space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="font-serif text-2xl sm:text-3xl font-medium">Página do Salão</h1>
+          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
             Personalize a foto de capa, logo, galeria e cores que seus clientes veem no celular.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Button 
             variant="outline" 
             size="sm"
             onClick={() => window.open(publicUrl, "_blank")}
+            className="flex-1 sm:flex-none"
           >
             <Eye className="w-4 h-4" /> Abrir Site do Cliente
           </Button>
@@ -178,6 +153,7 @@ export function PaginaSalaoView() {
             size="sm" 
             onClick={handleSave} 
             disabled={saving}
+            className="flex-1 sm:flex-none"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
             {saving ? "Salvando..." : "Salvar Alterações"}
@@ -187,13 +163,13 @@ export function PaginaSalaoView() {
 
       {successMsg && (
         <div className="p-3 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 rounded-xl border border-emerald-200 dark:border-emerald-800 text-sm flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4" /> {successMsg}
+          <CheckCircle2 className="w-4 h-4 shrink-0" /> {successMsg}
         </div>
       )}
 
-      <div className="grid lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Editor Form */}
-        <div className="lg:col-span-7 bg-card border border-border rounded-2xl shadow-sm p-5 space-y-5">
+        <div className="xl:col-span-7 min-w-0 w-full bg-card border border-border rounded-2xl shadow-sm p-4 sm:p-6 space-y-5">
           <h3 className="font-semibold text-base border-b border-border pb-3">
             Identidade Visual & Conteúdo
           </h3>
@@ -327,153 +303,12 @@ export function PaginaSalaoView() {
             />
           </div>
 
-          {/* Shop the Look (somente quando liberado pelo Super Admin) */}
-          {salonData?.shopLookEnabled && (
-            <div className="pt-4 border-t border-border space-y-3">
-              <div>
-                <div className="text-sm font-semibold flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-primary" /> Shop the Look (Vitrine Visual)
-                </div>
-                <p className="text-[11px] text-muted-foreground">
-                  Associe fotos de resultados aos seus serviços para a cliente agendar direto pela imagem.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 gap-2.5 bg-muted/20 p-3 rounded-xl border border-border">
-                <div className="flex items-center gap-3">
-                  {shopLookImage ? (
-                    <img src={shopLookImage} alt="Preview do look" className="w-16 h-16 rounded-xl object-cover border border-border shrink-0" />
-                  ) : (
-                    <div className="w-16 h-16 rounded-xl border border-dashed border-border flex items-center justify-center text-muted-foreground shrink-0">
-                      <Camera className="w-5 h-5" />
-                    </div>
-                  )}
-                  <label className="text-xs font-medium text-primary hover:underline cursor-pointer">
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={async (e) => {
-                        const file = e.target.files?.[0];
-                        if (!file) return;
-                        try {
-                          const base64 = await optimizeImage(file, PRESETS.gallery);
-                          setShopLookImage(base64);
-                        } catch {
-                          alert("Erro ao processar imagem.");
-                        }
-                      }}
-                    />
-                    {shopLookImage ? "Trocar foto do look" : "Selecionar foto do resultado"}
-                  </label>
-                </div>
-
-                <input
-                  value={shopLookTitle}
-                  onChange={e => setShopLookTitle(e.target.value)}
-                  placeholder="Título do look (ex: Morena Iluminada)"
-                  className="w-full h-9 rounded-lg border border-border px-3 text-xs bg-background outline-none focus:border-primary"
-                />
-                <input
-                  value={shopLookDesc}
-                  onChange={e => setShopLookDesc(e.target.value)}
-                  placeholder="Descrição curta (opcional)"
-                  className="w-full h-9 rounded-lg border border-border px-3 text-xs bg-background outline-none focus:border-primary"
-                />
-                <select
-                  value={shopLookServiceId}
-                  onChange={e => setShopLookServiceId(e.target.value)}
-                  className="w-full h-9 rounded-lg border border-border px-3 text-xs bg-background outline-none focus:border-primary"
-                >
-                  <option value="">Selecione o serviço associado *</option>
-                  {(salonData.services || []).map((s: any) => (
-                    <option key={s.id} value={s.id}>{s.name} (R$ {Number(s.price || 0).toFixed(2)})</option>
-                  ))}
-                </select>
-                <select
-                  value={shopLookProId}
-                  onChange={e => setShopLookProId(e.target.value)}
-                  className="w-full h-9 rounded-lg border border-border px-3 text-xs bg-background outline-none focus:border-primary"
-                >
-                  <option value="">Profissional (opcional)</option>
-                  {(salonData.professionals || []).map((p: any) => (
-                    <option key={p.id} value={p.id}>{p.name}</option>
-                  ))}
-                </select>
-
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={savingLook || !shopLookTitle.trim() || !shopLookImage || !shopLookServiceId}
-                  onClick={async () => {
-                    setSavingLook(true);
-                    try {
-                      const token = localStorage.getItem('token');
-                      const res = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3050'}/api/salon/shop-look`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                        body: JSON.stringify({
-                          title: shopLookTitle.trim(),
-                          description: shopLookDesc.trim(),
-                          imageUrl: shopLookImage,
-                          serviceId: shopLookServiceId,
-                          professionalId: shopLookProId || null,
-                        })
-                      });
-                      if (!res.ok) throw new Error("Erro ao salvar look.");
-                      setShopLookTitle("");
-                      setShopLookDesc("");
-                      setShopLookImage("");
-                      setShopLookServiceId("");
-                      setShopLookProId("");
-                      loadShopLook();
-                    } catch (err: any) {
-                      alert(err.message || "Erro ao adicionar look.");
-                    } finally {
-                      setSavingLook(false);
-                    }
-                  }}
-                >
-                  {savingLook ? "Salvando look..." : "Adicionar ao Shop the Look"}
-                </Button>
-              </div>
-
-              {shopLookItems.length > 0 && (
-                <div className="grid grid-cols-2 gap-2">
-                  {shopLookItems.map(item => (
-                    <div key={item.id} className="relative rounded-xl border border-border overflow-hidden bg-card">
-                      <img src={item.imageUrl} alt={item.title} className="w-full h-24 object-cover" />
-                      <div className="p-2">
-                        <div className="text-xs font-semibold truncate">{item.title}</div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          const token = localStorage.getItem('token');
-                          const res = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3050'}/api/salon/shop-look/${item.id}`, {
-                            method: 'DELETE',
-                            headers: { 'Authorization': `Bearer ${token}` }
-                          });
-                          if (res.ok) loadShopLook();
-                        }}
-                        className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/70 text-white flex items-center justify-center"
-                        title="Remover look"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
           {/* Links e Compartilhamento */}
-          <div className="pt-3 border-t border-border flex flex-wrap gap-2">
+          <div className="pt-3 border-t border-border grid grid-cols-1 sm:grid-cols-3 gap-2">
             <Button 
               variant="outline" 
               size="sm" 
-              className="flex-1 text-xs" 
+              className="w-full text-xs" 
               onClick={() => {
                 if (navigator.clipboard?.writeText) {
                   navigator.clipboard.writeText(publicUrl).then(() => alert("Link copiado: " + publicUrl));
@@ -487,7 +322,7 @@ export function PaginaSalaoView() {
             <Button 
               variant="outline" 
               size="sm" 
-              className="flex-1 text-xs" 
+              className="w-full text-xs" 
               onClick={() => {
                 if (navigator.share) {
                   navigator.share({ title: name || 'Agende seu horário!', url: publicUrl }).catch(() => {});
@@ -501,7 +336,7 @@ export function PaginaSalaoView() {
             </Button>
             <Button 
               size="sm" 
-              className="flex-1 text-xs" 
+              className="w-full text-xs" 
               onClick={handleSave}
               disabled={saving}
             >
@@ -511,9 +346,9 @@ export function PaginaSalaoView() {
         </div>
 
         {/* Live Preview Column - LANDING PAGE REAL DO SALÃO */}
-        <div className="lg:col-span-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <div>
+        <div className="xl:col-span-5 min-w-0 w-full max-w-xl mx-auto xl:max-w-none space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
                 Pré-visualização da Landing Page
               </span>
@@ -521,7 +356,7 @@ export function PaginaSalaoView() {
                 Atualização em tempo real conforme você edita
               </span>
             </div>
-            <div className="flex items-center gap-1 bg-secondary rounded-lg p-1 text-xs">
+            <div className="flex items-center gap-1 bg-secondary rounded-lg p-1 text-xs shrink-0">
               {(["desktop", "mobile"] as const).map(t => (
                 <button
                   key={t}
@@ -535,8 +370,8 @@ export function PaginaSalaoView() {
           </div>
 
           {/* Link público com botão direto */}
-          <div className="p-3 bg-primary/5 border border-primary/20 rounded-xl flex items-center justify-between gap-2 text-xs">
-            <div className="truncate min-w-0">
+          <div className="p-3 bg-primary/5 border border-primary/20 rounded-xl flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-xs min-w-0">
+            <div className="truncate min-w-0 flex-1">
               <span className="text-muted-foreground text-[10px] block font-medium">Link Oficial do Seu Salão</span>
               <span className="font-bold text-primary truncate block">{publicUrl}</span>
             </div>
@@ -544,7 +379,7 @@ export function PaginaSalaoView() {
               size="sm"
               variant="outline"
               onClick={() => window.open(publicUrl, "_blank")}
-              className="shrink-0 h-8 text-xs gap-1 cursor-pointer"
+              className="shrink-0 h-8 text-xs gap-1 cursor-pointer w-full sm:w-auto"
             >
               <Eye className="w-3.5 h-3.5" /> Abrir Site
             </Button>
@@ -573,7 +408,7 @@ export function PaginaSalaoView() {
             })();
 
             return (
-              <div className={`transition-all duration-300 mx-auto ${tab === "mobile" ? "max-w-[340px]" : "w-full"}`}>
+              <div className={`transition-all duration-300 mx-auto w-full ${tab === "mobile" ? "max-w-[340px]" : "max-w-full"}`}>
                 <div className="bg-background rounded-3xl overflow-hidden border border-border shadow-2xl flex flex-col h-[650px] relative">
                   
                   {/* Topo do Navegador no Simulador */}

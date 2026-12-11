@@ -66,6 +66,7 @@ type Salon struct {
 	// WhatsApp sob demanda: só dispara quando o Super Admin ativa para o salão.
 	WhatsAppEnabled      bool `gorm:"column:whatsapp_enabled;not null;default:false" json:"whatsappEnabled"`
 	WhatsAppMonthlyLimit int  `gorm:"column:whatsapp_monthly_limit;not null;default:0" json:"whatsappMonthlyLimit"` // 0 = usa o padrão do plano
+	ExtraProfessionals   int  `gorm:"column:extra_professionals;not null;default:0" json:"extraProfessionals"`       // usuários extras avulsos contratados
 	// Módulos verticais sob demanda / plano superior (desligados por padrão; liberados apenas pelo Super Admin)
 	ShopLookEnabled    bool     `gorm:"column:shop_look_enabled;not null;default:false" json:"shopLookEnabled"`
 	ReturnRadarEnabled bool     `gorm:"column:return_radar_enabled;not null;default:false" json:"returnRadarEnabled"`
@@ -261,9 +262,11 @@ type SystemSettings struct {
 	SupportEmail  string    `gorm:"default:geevheittecnology@gmail.com" json:"supportEmail"`
 	TrialDays     int       `gorm:"default:14" json:"trialDays"`
 	DefaultPlanID *string   `json:"defaultPlanId"`
-	PixKey        string    `gorm:"column:pix_key;default:''" json:"pixKey"`
-	PixName       string    `gorm:"column:pix_name;default:''" json:"pixName"`
-	UpdatedAt     time.Time `json:"updatedAt"`
+	PixKey         string    `gorm:"column:pix_key;default:''" json:"pixKey"`
+	PixName        string    `gorm:"column:pix_name;default:''" json:"pixName"`
+	ExtraUserPrice float64   `gorm:"column:extra_user_price;type:decimal(10,2);not null;default:29.90" json:"extraUserPrice"`
+	AdminWhatsApp  string    `gorm:"column:admin_whatsapp;not null;default:''" json:"adminWhatsapp"`
+	UpdatedAt      time.Time `json:"updatedAt"`
 }
 
 func (s *SystemSettings) BeforeCreate(tx *gorm.DB) error {
@@ -511,4 +514,29 @@ type LoginAttempt struct {
 	Attempts    int        `gorm:"not null;default:0" json:"attempts"`
 	LockedUntil *time.Time `gorm:"column:locked_until" json:"lockedUntil,omitempty"`
 	LastAttempt time.Time  `gorm:"not null;index;column:last_attempt" json:"lastAttempt"`
+}
+
+type AddonRequest struct {
+	ID          string     `gorm:"primaryKey;type:uuid" json:"id"`
+	SalonID     *string    `gorm:"type:uuid;index" json:"salonId,omitempty"`
+	AddonType   string     `gorm:"column:addon_type;not null" json:"addonType"` // extra_user | whatsapp_ai
+	Quantity    int        `gorm:"not null;default:1" json:"quantity"`
+	UnitPrice   float64    `gorm:"column:unit_price;type:decimal(10,2);not null;default:0" json:"unitPrice"`
+	TotalPrice  float64    `gorm:"column:total_price;type:decimal(10,2);not null;default:0" json:"totalPrice"`
+	ClientName  string     `gorm:"column:client_name;not null" json:"clientName"`
+	CompanyName string     `gorm:"column:company_name;not null" json:"companyName"`
+	Contact     string     `gorm:"not null" json:"contact"`
+	CurrentPlan string     `gorm:"column:current_plan;not null;default:''" json:"currentPlan"`
+	Notes       string     `gorm:"type:text;not null;default:''" json:"notes"`
+	Status      string     `gorm:"not null;default:pending;index" json:"status"` // pending | in_progress | completed
+	AppliedAt   *time.Time `gorm:"column:applied_at" json:"appliedAt,omitempty"`
+	CreatedAt   time.Time  `json:"createdAt"`
+	UpdatedAt   time.Time  `json:"updatedAt"`
+}
+
+func (a *AddonRequest) BeforeCreate(tx *gorm.DB) error {
+	if a.ID == "" {
+		a.ID = newUUID()
+	}
+	return nil
 }

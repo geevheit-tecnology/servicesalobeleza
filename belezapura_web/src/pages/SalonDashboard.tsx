@@ -157,8 +157,45 @@ export default function SalonDashboard() {
       Promise.all([
         fetch(`${apiBase}/api/appointments`, { headers }).then(r => r.ok ? r.json() : []).catch(() => []),
         fetch(`${apiBase}/api/salon/products`, { headers }).then(r => r.ok ? r.json() : []).catch(() => []),
-      ]).then(([appts, products]) => {
+        fetch(`${apiBase}/api/salon/addon-requests`, { headers }).then(r => r.ok ? r.json() : []).catch(() => []),
+      ]).then(([appts, products, addonRequests]) => {
         const items: AppNotification[] = [];
+        if (Array.isArray(addonRequests)) {
+          addonRequests.slice(0, 6).forEach((req: any) => {
+            const itemLabel = req.addonType === "extra_user"
+              ? `Usuário Extra (x${req.quantity || 1})`
+              : "WhatsApp com IA";
+            const statusInfo = req.status === "completed"
+              ? {
+                  title: `Orçamento concluído: ${itemLabel}`,
+                  desc: req.appliedAt
+                    ? "Seu limite de profissionais já foi atualizado automaticamente."
+                    : "Sua solicitação de adicional foi concluída pela equipe.",
+                  tone: "info" as const,
+                }
+              : req.status === "in_progress"
+              ? {
+                  title: `Orçamento em atendimento: ${itemLabel}`,
+                  desc: "Nossa equipe já está atendendo sua solicitação de adicional.",
+                  tone: "info" as const,
+                }
+              : {
+                  title: `Orçamento recebido: ${itemLabel}`,
+                  desc: "Sua solicitação foi enviada e aguarda atendimento da equipe.",
+                  tone: "warning" as const,
+                };
+            items.push({
+              id: `addon-${req.id}-${req.status}`,
+              title: statusInfo.title,
+              description: statusInfo.desc,
+              time: req.updatedAt
+                ? new Date(req.updatedAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })
+                : undefined,
+              tone: statusInfo.tone,
+              onClick: () => setActiveSection(req.addonType === "extra_user" ? "profissionais" : "chatbot"),
+            });
+          });
+        }
         if (Array.isArray(appts)) {
           appts
             .filter((a: any) => a.status === "waiting")
@@ -256,8 +293,16 @@ export default function SalonDashboard() {
             <Badge variant="purple">Recurso exclusivo — {reqTier.planLabel}</Badge>
             <h2 className="font-serif text-2xl font-semibold">Faça upgrade para liberar este módulo</h2>
             <p className="text-sm text-muted-foreground">{reqTier.reason}</p>
-            <div className="pt-2">
-              <Button onClick={() => setShowUpgradeModal(true)}>
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+              {activeSection === "chatbot" && (
+                <Button onClick={() => navigate("/orcamento?tipo=whatsapp_ai")}>
+                  Solicitar WhatsApp com IA (Orçamento)
+                </Button>
+              )}
+              <Button
+                variant={activeSection === "chatbot" ? "outline" : "primary"}
+                onClick={() => setShowUpgradeModal(true)}
+              >
                 Ver planos e fazer upgrade
               </Button>
             </div>
