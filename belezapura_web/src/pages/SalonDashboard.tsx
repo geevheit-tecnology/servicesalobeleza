@@ -10,7 +10,7 @@ import { Button, Badge, Avatar } from "@/components/ui";
 import { BrandLogo } from "@/components/BrandLogo";
 import { NotificationBell, type AppNotification } from "@/components/NotificationBell";
 
-import { NAV, DashboardView, AgendaView, AppointmentsView, ClientsView, FinanceiroView, ComissoesView, AvaliacoesView, PaginaSalaoView, ServicosView, ProfissionaisView, HorariosView, RelatoriosView, ConfiguracoesView, NovoAgendamentoModal, EstoqueView, ChatbotWhatsAppView, RadarRetornoView, PreenchimentoRelampagoView } from './dashboard/views';
+import { NAV, DashboardView, AgendaView, AppointmentsView, ClientsView, FinanceiroView, ComissoesView, AvaliacoesView, PaginaSalaoView, ServicosView, ProfissionaisView, HorariosView, RelatoriosView, ConfiguracoesView, NovoAgendamentoModal, EstoqueView, ChatbotWhatsAppView, AssistenteIAView, RadarRetornoView, PreenchimentoRelampagoView } from './dashboard/views';
 
 export default function SalonDashboard() {
   const navigate = useNavigate();
@@ -324,6 +324,7 @@ export default function SalonDashboard() {
       case "estoque": return <EstoqueView />;
       case "avaliacoes": return <AvaliacoesView />;
       case "pagina": return <PaginaSalaoView />;
+      case "assistente-ia": return <AssistenteIAView />;
       case "chatbot": return <ChatbotWhatsAppView />;
       case "radar": return returnRadarEnabled ? <RadarRetornoView /> : null;
       case "relampago": return flashFillEnabled ? <PreenchimentoRelampagoView /> : null;

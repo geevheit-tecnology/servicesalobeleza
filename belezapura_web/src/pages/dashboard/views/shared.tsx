@@ -2,7 +2,7 @@ import {
   LayoutDashboard, Calendar, ListOrdered, Users, Scissors, UserCheck, Clock,
   DollarSign, BarChart3, Settings, Star, Globe,
   MessageCircle, Percent, ArrowUpRight, ArrowDownRight,
-  Package
+  Package, Sparkles
 } from "lucide-react";
 
 const NAV = [
@@ -18,6 +18,7 @@ const NAV = [
   { id: "estoque", label: "Estoque", icon: Package },
   { id: "avaliacoes", label: "Avaliações", icon: Star },
   { id: "pagina", label: "Página do Salão", icon: Globe },
+  { id: "assistente-ia", label: "Assistente IA", icon: Sparkles, badge: "Grátis" },
   { id: "chatbot", label: "WhatsApp & Bot", icon: MessageCircle, badge: "Novo" },
   { id: "relatorios", label: "Relatórios", icon: BarChart3 },
   { id: "configuracoes", label: "Configurações", icon: Settings },

@@ -15,6 +15,7 @@ export { NovoAgendamentoModal } from "./NovoAgendamentoModal";
 export { LoginScreen } from "./LoginScreen";
 export { EstoqueView } from "./EstoqueView";
 export { ChatbotWhatsAppView } from "./ChatbotWhatsAppView";
+export { AssistenteIAView } from "./AssistenteIAView";
 export { RadarRetornoView } from "./RadarRetornoView";
 export { PreenchimentoRelampagoView } from "./PreenchimentoRelampagoView";
 export { NAV } from "./shared";

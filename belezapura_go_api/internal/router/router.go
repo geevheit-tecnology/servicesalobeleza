@@ -130,6 +130,8 @@ func New() *gin.Engine {
 			salon.POST("/salon/subscription/refund-request", handler.RequestSalonRefund)
 			salon.GET("/salon/payments/:id/receipt", handler.GetPaymentReceipt)
 			salon.GET("/salon/whatsapp-usage", handler.GetSalonWhatsAppUsage)
+			salon.GET("/salon/ai-assistant/usage", handler.GetBasicAIUsage)
+			salon.POST("/salon/ai-assistant/generate", handler.GenerateBasicAIContent)
 			salon.GET("/salon/clients", handler.GetSalonClients)
 			salon.POST("/salon/clients", handler.CreateSalonClient)
 			salon.POST("/salon/clients/import", handler.ImportSalonClients)
