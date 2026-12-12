@@ -671,19 +671,19 @@ export default function ClientView() {
             />
           </div>
 
-          <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-18 lg:py-22">
-            <div className="grid lg:grid-cols-12 gap-10 items-center">
+          <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16 lg:py-22">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center w-full">
               
               {/* Coluna Esquerda: Identidade + CTAs */}
-              <div className="lg:col-span-7 animate-fade-up text-center lg:text-left flex flex-col items-center lg:items-start">
+              <div className="lg:col-span-7 min-w-0 w-full animate-fade-up text-center lg:text-left flex flex-col items-center lg:items-start">
                 {/* Badges de Destaque Delicados */}
-                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 mb-5">
-                  <div className="inline-flex items-center gap-2 bg-white/90 backdrop-blur-md text-[#1F1A1C] border border-rose-200/70 text-xs font-semibold py-1.5 px-3.5 rounded-full shadow-2xs">
-                    <span className={`w-2 h-2 rounded-full ${openStatus.isOpen ? 'bg-emerald-500 beacon-dot' : 'bg-amber-400'}`} />
-                    <span>{openStatus.text}</span>
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 mb-5 max-w-full">
+                  <div className="inline-flex items-center gap-1.5 bg-white/90 backdrop-blur-md text-[#1F1A1C] border border-rose-200/70 text-[11px] sm:text-xs font-semibold py-1.5 px-3 rounded-full shadow-2xs max-w-full">
+                    <span className={`w-2 h-2 rounded-full shrink-0 ${openStatus.isOpen ? 'bg-emerald-500 beacon-dot' : 'bg-amber-400'}`} />
+                    <span className="truncate">{openStatus.text}</span>
                   </div>
-                  <div className="flex items-center gap-1.5 bg-amber-50/90 text-amber-700 px-3 py-1.5 rounded-full font-bold text-xs border border-amber-200/80 shadow-2xs">
-                    <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                  <div className="inline-flex items-center gap-1.5 bg-amber-50/90 text-amber-700 px-3 py-1.5 rounded-full font-bold text-[11px] sm:text-xs border border-amber-200/80 shadow-2xs">
+                    <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0" />
                     <span>5.0 • Espaço Verificado</span>
                   </div>
                   {salonData.instagram && (
@@ -691,16 +691,16 @@ export default function ClientView() {
                       href={`https://instagram.com/${String(salonData.instagram).replace(/^@/, "")}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 bg-white/90 hover:bg-rose-50 text-[#9F4356] px-3 py-1.5 rounded-full text-xs font-semibold border border-rose-200/70 transition-all shadow-2xs"
+                      className="inline-flex items-center gap-1.5 bg-white/90 hover:bg-rose-50 text-[#9F4356] px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border border-rose-200/70 transition-all shadow-2xs max-w-full"
                     >
-                      <span>@{String(salonData.instagram).replace(/^@/, "")}</span>
-                      <ExternalLink className="w-3 h-3" />
+                      <span className="truncate">@{String(salonData.instagram).replace(/^@/, "")}</span>
+                      <ExternalLink className="w-3 h-3 shrink-0" />
                     </a>
                   )}
                 </div>
 
                 {/* Avatar grande + Título Principal */}
-                <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 mb-4">
+                <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 mb-4 w-full min-w-0">
                   {salonData.logo && (
                     <img
                       src={salonData.logo}
@@ -708,55 +708,59 @@ export default function ClientView() {
                       className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-contain bg-white p-1.5 shadow-lg shadow-rose-200/50 border border-rose-100 shrink-0 animate-float-gentle"
                     />
                   )}
-                  <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#1F1A1C] leading-[1.1]">
+                  <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#1F1A1C] leading-[1.1] break-words max-w-full">
                     {salonData.name}
                   </h1>
                 </div>
 
                 {/* Descrição / Sobre */}
-                <p className="mt-3 text-sm sm:text-base lg:text-lg text-[#5E5054] leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                <p className="mt-2 text-sm sm:text-base lg:text-lg text-[#5E5054] leading-relaxed w-full max-w-2xl mx-auto lg:mx-0 break-words">
                   {salonData.about || "Experiência exclusiva em beleza, estética e autocuidado. Escolha seu procedimento abaixo e reserve seu horário online com tranquilidade e sem fila de espera."}
                 </p>
 
                 {/* Endereço Resumido */}
                 {addressText && (
-                  <div className="inline-flex items-center gap-2 mt-5 px-3.5 py-2 rounded-xl bg-white/85 border border-rose-100 shadow-2xs text-xs sm:text-sm text-[#5E5054] max-w-full">
-                    <MapPin className="w-4 h-4 shrink-0" style={{ color: mainColor }} />
-                    <span className="truncate">{addressText}</span>
+                  <div className="flex items-start sm:items-center justify-center lg:justify-start gap-2 mt-5 px-3.5 py-2.5 rounded-xl bg-white/85 border border-rose-100 shadow-2xs text-xs sm:text-sm text-[#5E5054] w-full sm:w-auto max-w-full text-left">
+                    <MapPin className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" style={{ color: mainColor }} />
+                    <span className="break-words leading-snug">{addressText}</span>
                   </div>
                 )}
 
                 {/* CTAs de Ação Imediata */}
-                <div className="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-3.5 w-full">
+                <div className="mt-7 w-full flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center lg:justify-start gap-2.5 sm:gap-3">
                   <a
                     href="#servicos"
-                    className="btn-sheen inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl text-sm sm:text-base font-bold text-white shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
+                    className="btn-sheen w-full sm:w-auto min-h-12 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-sm sm:text-base font-bold text-white shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
                     style={{ background: mainColor, boxShadow: `0 14px 32px -10px ${mainColor}65` }}
                   >
-                    <Calendar className="w-4 h-4" /> Agendar Meu Horário
-                    <ArrowRight className="w-4 h-4" />
+                    <Calendar className="w-4 h-4 shrink-0" /> Agendar Meu Horário
+                    <ArrowRight className="w-4 h-4 shrink-0" />
                   </a>
 
-                  {waUrl && (
-                    <a
-                      href={waUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-5 py-4 rounded-2xl text-sm font-bold bg-white hover:bg-emerald-50/70 text-emerald-700 border border-emerald-200 shadow-2xs hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
-                    >
-                      <MessageCircle className="w-4 h-4 text-emerald-600" /> WhatsApp
-                    </a>
-                  )}
+                  {(waUrl || mapsUrl) && (
+                    <div className={`grid gap-2.5 w-full sm:w-auto sm:flex sm:items-center ${waUrl && mapsUrl ? "grid-cols-2" : "grid-cols-1"}`}>
+                      {waUrl && (
+                        <a
+                          href={waUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="w-full sm:w-auto min-h-12 inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3.5 rounded-2xl text-xs sm:text-sm font-bold bg-white hover:bg-emerald-50/70 text-emerald-700 border border-emerald-200 shadow-2xs hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
+                        >
+                          <MessageCircle className="w-4 h-4 text-emerald-600 shrink-0" /> WhatsApp
+                        </a>
+                      )}
 
-                  {mapsUrl && (
-                    <a
-                      href={mapsUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-4 py-4 rounded-2xl text-sm font-semibold bg-white/90 hover:bg-rose-50/60 text-[#5E5054] border border-rose-200/70 shadow-2xs transition-all cursor-pointer"
-                    >
-                      <MapPin className="w-4 h-4" style={{ color: mainColor }} /> Como Chegar
-                    </a>
+                      {mapsUrl && (
+                        <a
+                          href={mapsUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="w-full sm:w-auto min-h-12 inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl text-xs sm:text-sm font-semibold bg-white/90 hover:bg-rose-50/60 text-[#5E5054] border border-rose-200/70 shadow-2xs transition-all cursor-pointer"
+                        >
+                          <MapPin className="w-4 h-4 shrink-0" style={{ color: mainColor }} /> Como Chegar
+                        </a>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>
