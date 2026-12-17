@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { CookieBanner } from "@/components/CookieBanner";
+import { MaintenanceGate } from "@/components/MaintenanceGate";
 
 // Lazy load all pages for instant initial load and fast navigation
 const Marketing = lazy(() => import("@/pages/Marketing"));
@@ -45,32 +46,34 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <Suspense fallback={<PageLoader />}>
-        <Routes>
-          <Route path="/" element={<Marketing />} />
-          <Route path="/termos" element={<Terms />} />
-          <Route path="/termos-de-uso" element={<Terms />} />
-          <Route path="/privacidade" element={<Privacy />} />
-          <Route path="/politica-de-privacidade" element={<Privacy />} />
-          <Route path="/cookies" element={<Cookies />} />
-          <Route path="/politica-de-cookies" element={<Cookies />} />
-          <Route path="/reembolso" element={<RefundPolicy />} />
-          <Route path="/politica-de-reembolso" element={<RefundPolicy />} />
-          <Route path="/recuperar-senha" element={<ResetPassword />} />
-          <Route path="/minha-conta/privacidade" element={<AccountPrivacy />} />
-          <Route path="/contato" element={<Contact />} />
-          <Route path="/orcamento" element={<Orcamento />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/admin" element={<SalonDashboard />} />
-          <Route path="/superadmin" element={<SuperAdmin />} />
-          <Route path="/onboarding" element={<Onboarding onFinish={() => {}} />} />
-          <Route path="/agendar/:slug" element={<ClientView />} />
-          <Route path="/s/:slug" element={<ClientView />} />
-          <Route path="/buscar" element={<Marketplace />} />
-          <Route path="/app" element={<ClientView />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Suspense>
+      <MaintenanceGate>
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/" element={<Marketing />} />
+            <Route path="/termos" element={<Terms />} />
+            <Route path="/termos-de-uso" element={<Terms />} />
+            <Route path="/privacidade" element={<Privacy />} />
+            <Route path="/politica-de-privacidade" element={<Privacy />} />
+            <Route path="/cookies" element={<Cookies />} />
+            <Route path="/politica-de-cookies" element={<Cookies />} />
+            <Route path="/reembolso" element={<RefundPolicy />} />
+            <Route path="/politica-de-reembolso" element={<RefundPolicy />} />
+            <Route path="/recuperar-senha" element={<ResetPassword />} />
+            <Route path="/minha-conta/privacidade" element={<AccountPrivacy />} />
+            <Route path="/contato" element={<Contact />} />
+            <Route path="/orcamento" element={<Orcamento />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/admin" element={<SalonDashboard />} />
+            <Route path="/superadmin" element={<SuperAdmin />} />
+            <Route path="/onboarding" element={<Onboarding onFinish={() => {}} />} />
+            <Route path="/agendar/:slug" element={<ClientView />} />
+            <Route path="/s/:slug" element={<ClientView />} />
+            <Route path="/buscar" element={<Marketplace />} />
+            <Route path="/app" element={<ClientView />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </MaintenanceGate>
       <CookieBanner />
     </BrowserRouter>
   );

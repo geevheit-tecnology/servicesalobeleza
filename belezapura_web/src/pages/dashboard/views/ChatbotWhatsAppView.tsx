@@ -52,7 +52,7 @@ export function ChatbotWhatsAppView() {
     },
     post: {
       title: "Agradecimento e Avaliação",
-      text: "Oi, *{{cliente}}*! ❤️ Adoramos receber você hoje no {{nome_salao}}!\n\nComo foi sua experiência com *{{profissional}}*? Sua opinião nos ajuda a evoluir:\n⭐ https://belezapura.com.br/avaliar/{{slug}}\n\nAté a próxima!",
+      text: "Oi, *{{cliente}}*! ❤️ Adoramos receber você hoje no {{nome_salao}}!\n\nComo foi sua experiência com *{{profissional}}*? Sua opinião nos ajuda a evoluir:\n⭐ https://lotuscontrol.com.br/avaliar/{{slug}}\n\nAté a próxima!",
     },
   };
 
@@ -64,7 +64,7 @@ export function ChatbotWhatsAppView() {
       .replace(/\{\{data\}\}/g, "15/11")
       .replace(/\{\{horario\}\}/g, "14:30")
       .replace(/\{\{valor_sinal\}\}/g, "R$ 36,00 (20%)")
-      .replace(/\{\{chave_pix\}\}/g, "contato@belezapura.com.br")
+      .replace(/\{\{chave_pix\}\}/g, "contato@lotuscontrol.com.br")
       .replace(/\{\{nome_salao\}\}/g, "Studio LotusControl")
       .replace(/\{\{endereco_salao\}\}/g, "Av. Paulista, 1000 - Sala 42")
       .replace(/\{\{slug\}\}/g, "studio-belezapura");

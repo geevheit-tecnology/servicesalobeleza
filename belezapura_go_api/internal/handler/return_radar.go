@@ -54,7 +54,7 @@ func getOrInitReturnRadarConfig(salonID string) db.ReturnRadarConfig {
 func salonBookingURL(slug string) string {
 	base := strings.TrimRight(strings.TrimSpace(os.Getenv("PUBLIC_WEB_URL")), "/")
 	if base == "" {
-		base = "https://servicesalobeleza.vercel.app"
+		base = "https://lotuscontrol.com.br"
 	}
 	return fmt.Sprintf("%s/s/%s", base, slug)
 }

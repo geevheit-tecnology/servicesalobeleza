@@ -256,17 +256,20 @@ func (s *Subscription) BeforeCreate(tx *gorm.DB) error {
 }
 
 type SystemSettings struct {
-	ID            string    `gorm:"primaryKey;type:uuid" json:"id"`
-	PlatformName  string    `gorm:"default:BelezaPura" json:"platformName"`
-	Domain        string    `gorm:"default:belezapura.com.br" json:"domain"`
-	SupportEmail  string    `gorm:"default:geevheittecnology@gmail.com" json:"supportEmail"`
-	TrialDays     int       `gorm:"default:14" json:"trialDays"`
-	DefaultPlanID *string   `json:"defaultPlanId"`
-	PixKey         string    `gorm:"column:pix_key;default:''" json:"pixKey"`
-	PixName        string    `gorm:"column:pix_name;default:''" json:"pixName"`
-	ExtraUserPrice float64   `gorm:"column:extra_user_price;type:decimal(10,2);not null;default:29.90" json:"extraUserPrice"`
-	AdminWhatsApp  string    `gorm:"column:admin_whatsapp;not null;default:''" json:"adminWhatsapp"`
-	UpdatedAt      time.Time `json:"updatedAt"`
+	ID                   string     `gorm:"primaryKey;type:uuid" json:"id"`
+	PlatformName         string     `gorm:"default:LotusControl" json:"platformName"`
+	Domain               string     `gorm:"default:lotuscontrol.com.br" json:"domain"`
+	SupportEmail         string     `gorm:"default:geevheittecnology@gmail.com" json:"supportEmail"`
+	TrialDays            int        `gorm:"default:14" json:"trialDays"`
+	DefaultPlanID        *string    `json:"defaultPlanId"`
+	PixKey               string     `gorm:"column:pix_key;default:''" json:"pixKey"`
+	PixName              string     `gorm:"column:pix_name;default:''" json:"pixName"`
+	ExtraUserPrice       float64    `gorm:"column:extra_user_price;type:decimal(10,2);not null;default:29.90" json:"extraUserPrice"`
+	AdminWhatsApp        string     `gorm:"column:admin_whatsapp;not null;default:''" json:"adminWhatsapp"`
+	MaintenanceMode      bool       `gorm:"column:maintenance_mode;not null;default:false" json:"maintenanceMode"`
+	MaintenanceMessage   string     `gorm:"column:maintenance_message;not null;default:'Estamos realizando uma manutenção programada para melhorar sua experiência. Voltamos em breve!'" json:"maintenanceMessage"`
+	MaintenanceUpdatedAt *time.Time `gorm:"column:maintenance_updated_at" json:"maintenanceUpdatedAt"`
+	UpdatedAt            time.Time  `json:"updatedAt"`
 }
 
 func (s *SystemSettings) BeforeCreate(tx *gorm.DB) error {

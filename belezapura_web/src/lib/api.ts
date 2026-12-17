@@ -7,6 +7,9 @@ export async function api<T = any>(path: string, init: RequestInit = {}): Promis
   });
   if (response.status === 204) return undefined as T;
   const data = await response.json();
+  if (response.status === 503 && data?.error === "MAINTENANCE_MODE") {
+    window.dispatchEvent(new Event("lotus-maintenance-changed"));
+  }
   if (!response.ok) throw new Error(data.error || data.message || "Não foi possível concluir a operação.");
   return data;
 }

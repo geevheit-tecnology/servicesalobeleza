@@ -5,7 +5,7 @@ import {
   LayoutDashboard, Store, Building2, CreditCard, Package, Users,
   Settings, TrendingUp, ArrowUpRight, ArrowDownRight, MoreHorizontal,
   CheckCircle, AlertCircle, XCircle, Clock, Sparkles, Plus, Search, LogOut,
-  X, Moon, Sun, Megaphone, Shield, Download, Menu, Trash2
+  X, Moon, Sun, Megaphone, Shield, Download, Menu, Trash2, Wrench, Power, AlertTriangle
 } from "lucide-react";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
@@ -1990,16 +1990,40 @@ function UsuariosView() {
   );
 }
 
+const DEFAULT_MAINTENANCE_MESSAGE =
+  "Estamos realizando uma manutenção programada para melhorar sua experiência. Voltamos em breve!";
+
+const MAINTENANCE_PRESETS = [
+  {
+    label: "Manutenção programada",
+    text: "Estamos realizando uma manutenção programada para melhorar sua experiência. Voltamos em breve!",
+  },
+  {
+    label: "Atualização de recursos",
+    text: "Estamos aplicando novas melhorias e atualizações na plataforma. Em poucos minutos o acesso será restabelecido.",
+  },
+  {
+    label: "Ajuste emergencial",
+    text: "Identificamos uma instabilidade e pausamos temporariamente a plataforma para garantir a segurança dos seus dados. Voltamos o mais rápido possível!",
+  },
+];
+
 function ConfiguracoesAdminView({ onSettingsChanged }: { onSettingsChanged?: () => void }) {
   const [platformData, setPlatformData] = useState({
     platformName: "LotusControl",
-    domain: "servicesalobeleza.vercel.app",
+    domain: "lotuscontrol.com.br",
     supportEmail: "geevheittecnology@gmail.com",
     pixKey: "",
     pixName: "Geevheith Technology",
     extraUserPrice: 29.9,
     adminWhatsapp: "",
   });
+  const [maintenanceData, setMaintenanceData] = useState({
+    maintenanceMode: false,
+    maintenanceMessage: DEFAULT_MAINTENANCE_MESSAGE,
+    maintenanceUpdatedAt: null as string | null,
+  });
+  const [togglingMaintenance, setTogglingMaintenance] = useState(false);
   const [pixType, setPixType] = useState<"cpf" | "cnpj" | "email" | "celular" | "aleatoria">("cnpj");
 
   const [trialData, setTrialData] = useState({
@@ -2027,7 +2051,7 @@ function ConfiguracoesAdminView({ onSettingsChanged }: { onSettingsChanged?: () 
       .then(data => {
         setPlatformData({
           platformName: data.platformName || "LotusControl",
-          domain: data.domain || "servicesalobeleza.vercel.app",
+          domain: data.domain || "lotuscontrol.com.br",
           supportEmail: data.supportEmail || "geevheittecnology@gmail.com",
           pixKey: data.pixKey || "",
           pixName: data.pixName || data.platformName || "LotusControl",
@@ -2039,9 +2063,58 @@ function ConfiguracoesAdminView({ onSettingsChanged }: { onSettingsChanged?: () 
           trialDays: typeof data.trialDays === "number" ? data.trialDays : 14,
           defaultPlanId: data.defaultPlanId || "studio",
         }));
+        setMaintenanceData({
+          maintenanceMode: Boolean(data.maintenanceMode),
+          maintenanceMessage: data.maintenanceMessage || DEFAULT_MAINTENANCE_MESSAGE,
+          maintenanceUpdatedAt: data.maintenanceUpdatedAt || null,
+        });
       })
       .catch(console.error);
   }, []);
+
+  const handleToggleMaintenance = async (nextMode: boolean) => {
+    const token = localStorage.getItem('token');
+    setTogglingMaintenance(true);
+    setErrorMsg(null);
+    try {
+      const cleanMessage = maintenanceData.maintenanceMessage.trim() || DEFAULT_MAINTENANCE_MESSAGE;
+      const res = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3050'}/api/superadmin/settings`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          maintenanceMode: nextMode,
+          maintenanceMessage: cleanMessage,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "Erro ao alterar o modo manutenção.");
+      }
+      setMaintenanceData({
+        maintenanceMode: Boolean(data.maintenanceMode),
+        maintenanceMessage: data.maintenanceMessage || cleanMessage,
+        maintenanceUpdatedAt: data.maintenanceUpdatedAt || new Date().toISOString(),
+      });
+      window.dispatchEvent(new Event("lotus-maintenance-changed"));
+      onSettingsChanged?.();
+      showToast(
+        data.maintenanceMode
+          ? "Modo manutenção ATIVADO! Assinantes agora visualizam o aviso de pausa."
+          : "Modo manutenção DESATIVADO! Plataforma liberada para todos os assinantes."
+      );
+    } catch (e: any) {
+      setErrorMsg(e.message || "Erro ao alterar modo manutenção.");
+    } finally {
+      setTogglingMaintenance(false);
+    }
+  };
+
+  const handleSaveMaintenanceMessage = async () => {
+    await handleToggleMaintenance(maintenanceData.maintenanceMode);
+  };
 
   const normalizePixKey = (raw: string) => {
     const trimmed = raw.trim();
@@ -2112,6 +2185,173 @@ function ConfiguracoesAdminView({ onSettingsChanged }: { onSettingsChanged?: () 
           <button onClick={() => setToast(null)} className="underline text-xs ml-3">Fechar</button>
         </div>
       )}
+
+      {/* Card 0: Modo Manutenção / Pausar Plataforma */}
+      <div
+        className={`rounded-3xl p-6 space-y-5 shadow-sm border-2 transition-colors ${
+          maintenanceData.maintenanceMode
+            ? "bg-amber-50/70 dark:bg-amber-950/20 border-amber-400"
+            : "bg-card border-border"
+        }`}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div
+              className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
+                maintenanceData.maintenanceMode
+                  ? "bg-amber-500 text-white shadow-md shadow-amber-500/20"
+                  : "bg-emerald-500/15 text-emerald-600"
+              }`}
+            >
+              <Wrench className="w-6 h-6" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2 mb-1">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+                    maintenanceData.maintenanceMode
+                      ? "bg-amber-100 text-amber-800 border-amber-300"
+                      : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                  }`}
+                >
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      maintenanceData.maintenanceMode ? "bg-amber-500 animate-pulse" : "bg-emerald-500"
+                    }`}
+                  />
+                  {maintenanceData.maintenanceMode ? "PLATAFORMA PAUSADA (MANUTENÇÃO)" : "PLATAFORMA ONLINE"}
+                </span>
+                {maintenanceData.maintenanceUpdatedAt && (
+                  <span className="text-[11px] text-muted-foreground">
+                    Atualizado em {new Date(maintenanceData.maintenanceUpdatedAt).toLocaleString("pt-BR")}
+                  </span>
+                )}
+              </div>
+              <h3 className="font-serif text-lg sm:text-xl font-bold text-foreground">
+                Modo Manutenção — Pausar Plataforma
+              </h3>
+              <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed max-w-2xl">
+                Ligue esta chave para pausar temporariamente o acesso dos assinantes e exibir o aviso personalizado abaixo. O seu painel <strong>SuperAdmin</strong> continua 100% acessível para você desligar quando terminar.
+              </p>
+            </div>
+          </div>
+
+          {/* Botão Liga / Desliga */}
+          <div className="flex items-center gap-3 shrink-0 self-start sm:self-center">
+            <span className={`text-xs font-bold ${maintenanceData.maintenanceMode ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}>
+              {maintenanceData.maintenanceMode ? "LIGADO" : "DESLIGADO"}
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={maintenanceData.maintenanceMode}
+              aria-label="Ativar ou desativar modo manutenção"
+              disabled={togglingMaintenance}
+              onClick={() => handleToggleMaintenance(!maintenanceData.maintenanceMode)}
+              className={`relative inline-flex h-9 w-16 items-center rounded-full transition-colors cursor-pointer disabled:opacity-50 ${
+                maintenanceData.maintenanceMode
+                  ? "bg-amber-500 shadow-inner"
+                  : "bg-muted-foreground/30"
+              }`}
+            >
+              <span
+                className={`inline-flex h-7 w-7 transform items-center justify-center rounded-full bg-white shadow-md transition-transform ${
+                  maintenanceData.maintenanceMode ? "translate-x-8" : "translate-x-1"
+                }`}
+              >
+                <Power
+                  className={`w-3.5 h-3.5 ${
+                    maintenanceData.maintenanceMode ? "text-amber-600" : "text-muted-foreground"
+                  }`}
+                />
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div className="grid lg:grid-cols-12 gap-5 pt-2 border-t border-border/60">
+          <div className="lg:col-span-7 space-y-3">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-foreground">
+                Mensagem exibida para os assinantes durante a manutenção
+              </label>
+              <span className="text-[11px] text-muted-foreground">
+                {maintenanceData.maintenanceMessage.length}/1000
+              </span>
+            </div>
+            <textarea
+              rows={3}
+              maxLength={1000}
+              value={maintenanceData.maintenanceMessage}
+              onChange={(e) =>
+                setMaintenanceData((prev) => ({ ...prev, maintenanceMessage: e.target.value }))
+              }
+              placeholder={DEFAULT_MAINTENANCE_MESSAGE}
+              className="w-full rounded-xl border border-border p-3 text-sm outline-none focus:border-primary bg-background resize-none"
+            />
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-medium text-muted-foreground mr-1">Modelos rápidos:</span>
+              {MAINTENANCE_PRESETS.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() =>
+                    setMaintenanceData((prev) => ({ ...prev, maintenanceMessage: preset.text }))
+                  }
+                  className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-secondary hover:bg-secondary/80 text-foreground border border-border transition-colors cursor-pointer"
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <Button
+                size="sm"
+                variant={maintenanceData.maintenanceMode ? "outline" : "primary"}
+                onClick={handleSaveMaintenanceMessage}
+                disabled={togglingMaintenance}
+              >
+                {togglingMaintenance ? "Salvando..." : "Salvar Mensagem"}
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => handleToggleMaintenance(!maintenanceData.maintenanceMode)}
+                disabled={togglingMaintenance}
+                className={
+                  maintenanceData.maintenanceMode
+                    ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                    : "bg-amber-600 hover:bg-amber-700 text-white"
+                }
+              >
+                <Power className="w-3.5 h-3.5 mr-1.5" />
+                {togglingMaintenance
+                  ? "Aplicando..."
+                  : maintenanceData.maintenanceMode
+                  ? "Desligar Manutenção (Retomar Plataforma)"
+                  : "Ligar Manutenção (Pausar Plataforma)"}
+              </Button>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <div className="rounded-2xl border border-border bg-background/90 p-4 space-y-2.5 h-full flex flex-col justify-center">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                Pré-visualização para os assinantes
+              </div>
+              <div className="flex items-center gap-2 text-amber-600 font-semibold text-sm">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <span>Sistema em Manutenção</span>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-line">
+                {maintenanceData.maintenanceMessage.trim() || DEFAULT_MAINTENANCE_MESSAGE}
+              </p>
+              <div className="text-[11px] text-muted-foreground/80 pt-1 border-t border-border/60">
+                Suporte: {platformData.supportEmail || "geevheittecnology@gmail.com"}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Card 1: Chave PIX do SaaS (Recebimento das Assinaturas) */}
@@ -2779,6 +3019,36 @@ export default function SuperAdmin() {
   const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
   const [adminName, setAdminName] = useState("Administrador");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [maintenanceMode, setMaintenanceMode] = useState(false);
+  const [maintenanceMessage, setMaintenanceMessage] = useState(DEFAULT_MAINTENANCE_MESSAGE);
+  const [togglingGlobalMaintenance, setTogglingGlobalMaintenance] = useState(false);
+
+  const toggleGlobalMaintenance = async (nextMode: boolean) => {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    setTogglingGlobalMaintenance(true);
+    try {
+      const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:3050';
+      const res = await fetch(`${apiBase}/api/superadmin/settings`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ maintenanceMode: nextMode }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setMaintenanceMode(Boolean(data.maintenanceMode));
+        if (data.maintenanceMessage) setMaintenanceMessage(data.maintenanceMessage);
+        window.dispatchEvent(new Event("lotus-maintenance-changed"));
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setTogglingGlobalMaintenance(false);
+    }
+  };
 
   const toggleDarkMode = () => {
     if (isDark) {
@@ -2797,15 +3067,21 @@ export default function SuperAdmin() {
     const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:3050';
 
     try {
-      const [ovRes, salRes, plRes, addonRes] = await Promise.all([
+      const [ovRes, salRes, plRes, addonRes, settingsRes] = await Promise.all([
         fetch(`${apiBase}/api/superadmin/overview`, { headers, cache: "no-store" }),
         fetch(`${apiBase}/api/superadmin/salons`, { headers, cache: "no-store" }),
         fetch(`${apiBase}/api/superadmin/plans`, { headers, cache: "no-store" }),
         fetch(`${apiBase}/api/superadmin/addon-requests`, { headers, cache: "no-store" }),
+        fetch(`${apiBase}/api/superadmin/settings`, { headers, cache: "no-store" }),
       ]);
       if (ovRes.status === 401 || ovRes.status === 403) {
         navigate('/login', { replace: true });
         return;
+      }
+      if (settingsRes.ok) {
+        const stData = await settingsRes.json();
+        setMaintenanceMode(Boolean(stData.maintenanceMode));
+        if (stData.maintenanceMessage) setMaintenanceMessage(stData.maintenanceMessage);
       }
       if (ovRes.ok) setOverviewData(await ovRes.json());
       const alerts: AppNotification[] = [];
@@ -3016,6 +3292,19 @@ export default function SuperAdmin() {
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => setActiveSection("configuracoes")}
+              className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                maintenanceMode
+                  ? "bg-amber-100 text-amber-800 border-amber-300 hover:bg-amber-200/80"
+                  : "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100/80"
+              }`}
+              title="Gerenciar Modo Manutenção da plataforma"
+            >
+              <span className={`w-2 h-2 rounded-full ${maintenanceMode ? "bg-amber-500 animate-pulse" : "bg-emerald-500"}`} />
+              {maintenanceMode ? "Em Manutenção" : "Plataforma Online"}
+            </button>
             <button onClick={toggleDarkMode} className="p-2 rounded-lg hover:bg-muted text-muted-foreground transition-colors" title={isDark ? "Modo Claro" : "Modo Escuro"}>
               {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -3038,6 +3327,35 @@ export default function SuperAdmin() {
             </button>
           </div>
         </header>
+
+        {maintenanceMode && (
+          <div className="bg-amber-500 text-white px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
+            <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold min-w-0">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span className="truncate">
+                MODO MANUTENÇÃO ATIVO — Plataforma pausada para assinantes: &ldquo;{maintenanceMessage}&rdquo;
+              </span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setActiveSection("configuracoes")}
+                className="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold transition-colors cursor-pointer"
+              >
+                Editar aviso
+              </button>
+              <button
+                type="button"
+                disabled={togglingGlobalMaintenance}
+                onClick={() => toggleGlobalMaintenance(false)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white text-amber-800 hover:bg-amber-50 text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
+              >
+                <Power className="w-3.5 h-3.5" />
+                {togglingGlobalMaintenance ? "Retomando..." : "Desligar Manutenção"}
+              </button>
+            </div>
+          </div>
+        )}
 
         <main className="flex-1 overflow-y-auto bg-background">
           {renderContent()}

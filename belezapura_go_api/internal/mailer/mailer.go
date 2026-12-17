@@ -33,7 +33,7 @@ func Send(ctx context.Context, msg Email) error {
 	}
 	from := strings.TrimSpace(os.Getenv("MAIL_FROM"))
 	if from == "" {
-		from = "LotusControl <nao-responda@belezapura.com.br>"
+		from = "LotusControl <nao-responda@lotuscontrol.com.br>"
 	}
 
 	if apiKey := strings.TrimSpace(os.Getenv("RESEND_API_KEY")); apiKey != "" {

@@ -76,17 +76,18 @@ func New() *gin.Engine {
 		api.POST("/auth/login", middleware.RateLimiter(20, time.Minute), handler.Login)
 		api.POST("/auth/password-reset/request", middleware.RateLimiter(5, 15*time.Minute), handler.RequestPasswordReset)
 		api.POST("/auth/password-reset/confirm", middleware.RateLimiter(10, 15*time.Minute), handler.ConfirmPasswordReset)
-		api.POST("/public/onboarding", middleware.RateLimiter(10, time.Minute), handler.Onboarding)
+		api.GET("/public/maintenance-status", middleware.NoStoreCache(), middleware.RateLimiter(180, time.Minute), handler.GetMaintenanceStatus)
+		api.POST("/public/onboarding", middleware.MaintenanceGuard(), middleware.RateLimiter(10, time.Minute), handler.Onboarding)
 		api.GET("/public/salons/:slug", middleware.RateLimiter(120, time.Minute), handler.GetSalonBySlug)
 		api.GET("/public/marketplace", middleware.RateLimiter(120, time.Minute), handler.GetPublicMarketplace)
-		api.POST("/public/appointments", middleware.RateLimiter(30, time.Minute), handler.CreatePublicAppointment)
+		api.POST("/public/appointments", middleware.MaintenanceGuard(), middleware.RateLimiter(30, time.Minute), handler.CreatePublicAppointment)
 		api.GET("/public/availability", middleware.RateLimiter(120, time.Minute), handler.GetAvailability)
-		api.POST("/public/waitlist", middleware.RateLimiter(30, time.Minute), handler.PublicJoinWaitlist)
+		api.POST("/public/waitlist", middleware.MaintenanceGuard(), middleware.RateLimiter(30, time.Minute), handler.PublicJoinWaitlist)
 		api.GET("/public/flash-fill/:token", middleware.RateLimiter(60, time.Minute), handler.GetPublicFlashFillOffer)
-		api.POST("/public/flash-fill/:token/claim", middleware.RateLimiter(20, time.Minute), handler.ClaimPublicFlashFillOffer)
+		api.POST("/public/flash-fill/:token/claim", middleware.MaintenanceGuard(), middleware.RateLimiter(20, time.Minute), handler.ClaimPublicFlashFillOffer)
 		api.GET("/public/plans", middleware.RateLimiter(120, time.Minute), handler.GetPlans)
 		api.GET("/public/addons/config", middleware.RateLimiter(120, time.Minute), handler.GetPublicAddonConfig)
-		api.POST("/public/addon-requests", middleware.RateLimiter(20, time.Minute), handler.CreatePublicAddonRequest)
+		api.POST("/public/addon-requests", middleware.MaintenanceGuard(), middleware.RateLimiter(20, time.Minute), handler.CreatePublicAddonRequest)
 		api.POST("/public/consent", middleware.RateLimiter(60, time.Minute), handler.RecordConsent)
 		api.POST("/public/whatsapp-webhook", middleware.RateLimiter(60, time.Minute), handler.WhatsAppWebhookHandler)
 		api.POST("/public/billing/webhook", middleware.RateLimiter(60, time.Minute), handler.BillingWebhookHandler)
@@ -112,6 +113,7 @@ func New() *gin.Engine {
 			// Appointments
 			salon := auth.Group("/")
 			salon.Use(middleware.SalonRequired())
+			salon.Use(middleware.MaintenanceGuard())
 			salon.POST("/appointments", handler.CreateAppointment)
 			salon.GET("/appointments", handler.ListAppointments)
 			salon.PUT("/appointments/:id", handler.UpdateAppointment)
@@ -211,6 +213,8 @@ func allowedOrigins() []string {
 	origins := strings.TrimSpace(os.Getenv("CORS_ORIGINS"))
 	if origins == "" {
 		return []string{
+			"https://lotuscontrol.com.br",
+			"https://www.lotuscontrol.com.br",
 			"https://servicesalobeleza.vercel.app",
 			"https://belezapura.com.br",
 			"https://www.belezapura.com.br",

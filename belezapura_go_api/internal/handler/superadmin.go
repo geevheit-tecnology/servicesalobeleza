@@ -504,6 +504,8 @@ func syncPlanTrialFeatureText(trialDays int) {
 	}
 }
 
+const DefaultMaintenanceMessage = "Estamos realizando uma manutenção programada para melhorar sua experiência. Voltamos em breve!"
+
 func ensureSystemSettingsColumns() {
 	if db.DB == nil {
 		return
@@ -512,6 +514,41 @@ func ensureSystemSettingsColumns() {
 	_ = db.DB.Exec("ALTER TABLE system_settings ADD COLUMN IF NOT EXISTS pix_name text NOT NULL DEFAULT ''").Error
 	_ = db.DB.Exec("ALTER TABLE system_settings ADD COLUMN IF NOT EXISTS extra_user_price decimal(10,2) NOT NULL DEFAULT 29.90").Error
 	_ = db.DB.Exec("ALTER TABLE system_settings ADD COLUMN IF NOT EXISTS admin_whatsapp text NOT NULL DEFAULT ''").Error
+	_ = db.DB.Exec("ALTER TABLE system_settings ADD COLUMN IF NOT EXISTS maintenance_mode boolean NOT NULL DEFAULT false").Error
+	_ = db.DB.Exec("ALTER TABLE system_settings ADD COLUMN IF NOT EXISTS maintenance_message text NOT NULL DEFAULT 'Estamos realizando uma manutenção programada para melhorar sua experiência. Voltamos em breve!'").Error
+	_ = db.DB.Exec("ALTER TABLE system_settings ADD COLUMN IF NOT EXISTS maintenance_updated_at timestamptz").Error
+}
+
+func GetMaintenanceStatus(c *gin.Context) {
+	ensureSystemSettingsColumns()
+	var settings db.SystemSettings
+	if db.DB == nil || db.DB.First(&settings).Error != nil {
+		c.Header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+		c.JSON(http.StatusOK, gin.H{
+			"maintenanceMode":      false,
+			"maintenanceMessage":   DefaultMaintenanceMessage,
+			"platformName":         "LotusControl",
+			"supportEmail":         "geevheittecnology@gmail.com",
+			"maintenanceUpdatedAt": nil,
+		})
+		return
+	}
+	msg := strings.TrimSpace(settings.MaintenanceMessage)
+	if msg == "" {
+		msg = DefaultMaintenanceMessage
+	}
+	platformName := strings.TrimSpace(settings.PlatformName)
+	if platformName == "" {
+		platformName = "LotusControl"
+	}
+	c.Header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+	c.JSON(http.StatusOK, gin.H{
+		"maintenanceMode":      settings.MaintenanceMode,
+		"maintenanceMessage":   msg,
+		"platformName":         platformName,
+		"supportEmail":         settings.SupportEmail,
+		"maintenanceUpdatedAt": settings.MaintenanceUpdatedAt,
+	})
 }
 
 func GetSettings(c *gin.Context) {
@@ -520,12 +557,17 @@ func GetSettings(c *gin.Context) {
 	if err := db.DB.First(&settings).Error; err != nil {
 		// create defaults
 		settings = db.SystemSettings{
-			PlatformName: "LotusControl",
-			Domain:       "servicesalobeleza.vercel.app",
-			SupportEmail: "geevheittecnology@gmail.com",
-			TrialDays:    14,
+			PlatformName:       "LotusControl",
+			Domain:             "lotuscontrol.com.br",
+			SupportEmail:       "geevheittecnology@gmail.com",
+			TrialDays:          14,
+			MaintenanceMode:    false,
+			MaintenanceMessage: DefaultMaintenanceMessage,
 		}
 		db.DB.Create(&settings)
+	}
+	if strings.TrimSpace(settings.MaintenanceMessage) == "" {
+		settings.MaintenanceMessage = DefaultMaintenanceMessage
 	}
 	c.Header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
 	c.JSON(http.StatusOK, settings)
@@ -534,16 +576,18 @@ func GetSettings(c *gin.Context) {
 func UpdateSettings(c *gin.Context) {
 	ensureSystemSettingsColumns()
 	var body struct {
-		PlatformName        *string `json:"platformName"`
-		Domain              *string `json:"domain"`
-		SupportEmail        *string `json:"supportEmail"`
-		TrialDays           *int    `json:"trialDays"`
-		DefaultPlanID       *string `json:"defaultPlanId"`
+		PlatformName        *string  `json:"platformName"`
+		Domain              *string  `json:"domain"`
+		SupportEmail        *string  `json:"supportEmail"`
+		TrialDays           *int     `json:"trialDays"`
+		DefaultPlanID       *string  `json:"defaultPlanId"`
 		PixKey              *string  `json:"pixKey"`
 		PixName             *string  `json:"pixName"`
 		ExtraUserPrice      *float64 `json:"extraUserPrice"`
 		AdminWhatsApp       *string  `json:"adminWhatsapp"`
 		ApplyToActiveTrials *bool    `json:"applyToActiveTrials"`
+		MaintenanceMode     *bool    `json:"maintenanceMode"`
+		MaintenanceMessage  *string  `json:"maintenanceMessage"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Dados de configuração inválidos."})
@@ -553,13 +597,17 @@ func UpdateSettings(c *gin.Context) {
 	var settings db.SystemSettings
 	if err := db.DB.First(&settings).Error; err != nil {
 		settings = db.SystemSettings{
-			PlatformName: "LotusControl",
-			Domain:       "servicesalobeleza.vercel.app",
-			SupportEmail: "geevheittecnology@gmail.com",
-			TrialDays:    14,
+			PlatformName:       "LotusControl",
+			Domain:             "lotuscontrol.com.br",
+			SupportEmail:       "geevheittecnology@gmail.com",
+			TrialDays:          14,
+			MaintenanceMode:    false,
+			MaintenanceMessage: DefaultMaintenanceMessage,
 		}
 		db.DB.Create(&settings)
 	}
+
+	prevMaintenanceMode := settings.MaintenanceMode
 
 	updates := map[string]interface{}{
 		"updated_at": time.Now(),
@@ -615,6 +663,22 @@ func UpdateSettings(c *gin.Context) {
 	if body.AdminWhatsApp != nil {
 		updates["admin_whatsapp"] = strings.TrimSpace(*body.AdminWhatsApp)
 	}
+	if body.MaintenanceMode != nil {
+		updates["maintenance_mode"] = *body.MaintenanceMode
+		updates["maintenance_updated_at"] = time.Now()
+	}
+	if body.MaintenanceMessage != nil {
+		cleanMsg := strings.TrimSpace(*body.MaintenanceMessage)
+		if len(cleanMsg) > 1000 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "A mensagem de manutenção deve ter no máximo 1000 caracteres."})
+			return
+		}
+		if cleanMsg == "" {
+			cleanMsg = DefaultMaintenanceMessage
+		}
+		updates["maintenance_message"] = cleanMsg
+		updates["maintenance_updated_at"] = time.Now()
+	}
 
 	if err := db.DB.Model(&settings).Updates(updates).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Erro ao salvar configurações no banco."})
@@ -628,7 +692,15 @@ func UpdateSettings(c *gin.Context) {
 			_ = db.DB.Model(&db.Subscription{}).Where("status = ?", "TRIAL").Update("trial_ends", newEnds).Error
 		}
 	}
-	writeAuditLog(c, "SETTINGS_UPDATE", "Configurações", fmt.Sprintf("Configurações atualizadas (Trial: %d dias).", settings.TrialDays), "info")
+	if body.MaintenanceMode != nil && *body.MaintenanceMode != prevMaintenanceMode {
+		if *body.MaintenanceMode {
+			writeAuditLog(c, "MAINTENANCE_ENABLED", "Plataforma", fmt.Sprintf("Modo manutenção ATIVADO. Mensagem: %s", settings.MaintenanceMessage), "warning")
+		} else {
+			writeAuditLog(c, "MAINTENANCE_DISABLED", "Plataforma", "Modo manutenção DESATIVADO. Plataforma retomada para assinantes.", "info")
+		}
+	} else {
+		writeAuditLog(c, "SETTINGS_UPDATE", "Configurações", fmt.Sprintf("Configurações atualizadas (Trial: %d dias).", settings.TrialDays), "info")
+	}
 	c.JSON(http.StatusOK, settings)
 }
 

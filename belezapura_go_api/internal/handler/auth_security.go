@@ -21,7 +21,7 @@ func appBaseURL() string {
 	if u := strings.TrimRight(strings.TrimSpace(os.Getenv("APP_BASE_URL")), "/"); u != "" {
 		return u
 	}
-	return "https://servicesalobeleza.vercel.app"
+	return "https://lotuscontrol.com.br"
 }
 
 // POST /api/auth/logout — revoga imediatamente todos os tokens JWT emitidos anteriormente para o usuário.

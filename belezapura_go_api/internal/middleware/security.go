@@ -148,3 +148,38 @@ func TrialEnforcer() gin.HandlerFunc {
 		c.Next()
 	}
 }
+
+// MaintenanceGuard blocks subscriber and mutating public routes with 503 when
+// platform maintenance mode is enabled, while keeping superadmin routes accessible.
+func MaintenanceGuard() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if c.GetString("role") == "superadmin" || db.DB == nil {
+			c.Next()
+			return
+		}
+		var settings db.SystemSettings
+		if err := db.DB.Select("maintenance_mode", "maintenance_message", "platform_name", "support_email").First(&settings).Error; err != nil {
+			c.Next()
+			return
+		}
+		if !settings.MaintenanceMode {
+			c.Next()
+			return
+		}
+		msg := strings.TrimSpace(settings.MaintenanceMessage)
+		if msg == "" {
+			msg = "Estamos realizando uma manutenção programada para melhorar sua experiência. Voltamos em breve!"
+		}
+		platformName := strings.TrimSpace(settings.PlatformName)
+		if platformName == "" {
+			platformName = "LotusControl"
+		}
+		c.AbortWithStatusJSON(http.StatusServiceUnavailable, gin.H{
+			"error":           "MAINTENANCE_MODE",
+			"maintenanceMode": true,
+			"message":         msg,
+			"platformName":    platformName,
+			"supportEmail":    settings.SupportEmail,
+		})
+	}
+}

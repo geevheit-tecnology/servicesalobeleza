@@ -65,6 +65,10 @@ export default function SalonDashboard() {
         headers: { 'Authorization': `Bearer ${token}` }
       })
       .then(res => {
+        if (res.status === 503) {
+          window.dispatchEvent(new Event("lotus-maintenance-changed"));
+          return null;
+        }
         if (res.status === 401 || res.status === 403) {
           localStorage.removeItem('token');
           localStorage.removeItem('role');
