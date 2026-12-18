@@ -10,6 +10,7 @@ import {
 import { Button, Badge } from "@/components/ui";
 import { BrandLogo } from "@/components/BrandLogo";
 import { formatCurrency } from "@/utils/formatters";
+import { WhatsAppFloat, WhatsAppIcon, whatsappLink } from "@/components/WhatsAppFloat";
 
 // Cenários da Demonstração Interativa do LotusControl
 interface BookingScenario {
@@ -429,24 +430,24 @@ export default function Marketing() {
             <div className="w-full max-w-[380px] min-w-0 relative animate-float-gentle">
               
               {/* Badge Flutuante Superior */}
-              <div className="absolute -top-4 -left-6 z-20 bg-white/95 border border-rose-200/70 rounded-2xl p-3 shadow-xl shadow-rose-200/30 backdrop-blur-md hidden sm:flex items-center gap-3 animate-float-delay">
-                <div className="w-10 h-10 rounded-xl bg-rose-50 text-[#C86D7D] flex items-center justify-center font-bold">
-                  <ShieldCheck className="w-5 h-5" />
+              <div className="absolute -top-6 -left-3 lg:-left-10 z-20 bg-white/95 border border-rose-200/70 rounded-xl px-2.5 py-1.5 shadow-lg shadow-rose-200/30 backdrop-blur-md hidden sm:flex items-center gap-2 animate-float-delay pointer-events-none">
+                <div className="w-7 h-7 rounded-lg bg-rose-50 text-[#C86D7D] flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-3.5 h-3.5" />
                 </div>
-                <div>
-                  <div className="text-xs font-bold text-[#1F1A1C]">Sinal no Pix, direto na sua conta</div>
-                  <div className="text-[10px] text-[#6E6266]">0% de taxa sobre os agendamentos</div>
+                <div className="leading-tight">
+                  <div className="text-[11px] font-bold text-[#1F1A1C] whitespace-nowrap">Pix direto · 0% taxa</div>
+                  <div className="text-[9px] text-[#6E6266] whitespace-nowrap">Cai na sua conta</div>
                 </div>
               </div>
 
               {/* Badge Flutuante Inferior Direito (Suave & Delicado) */}
-              <div className="absolute -bottom-5 -right-5 z-20 bg-white/95 text-[#1F1A1C] border border-rose-200/80 rounded-2xl p-3.5 shadow-xl shadow-rose-200/40 backdrop-blur-md hidden sm:flex items-center gap-3 animate-float-slow">
-                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-                  <TrendingUp className="w-4 h-4" />
+              <div className="absolute -bottom-6 -right-3 lg:-right-8 z-20 bg-white/95 text-[#1F1A1C] border border-rose-200/80 rounded-xl px-2.5 py-1.5 shadow-lg shadow-rose-200/40 backdrop-blur-md hidden sm:flex items-center gap-2 animate-float-slow pointer-events-none">
+                <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                  <TrendingUp className="w-3.5 h-3.5" />
                 </div>
-                <div>
-                  <div className="text-xs font-bold text-[#1F1A1C]">+R$ 1.840 protegidos</div>
-                  <div className="text-[10px] text-[#9F4356] font-medium">Agenda protegida contra faltas</div>
+                <div className="leading-tight">
+                  <div className="text-[11px] font-bold text-[#1F1A1C] whitespace-nowrap">+R$ 1.840 protegidos</div>
+                  <div className="text-[9px] text-[#9F4356] font-medium whitespace-nowrap">Agenda anti-furo</div>
                 </div>
               </div>
 
@@ -615,6 +616,81 @@ export default function Marketing() {
             <span className="text-[#6E6266] text-xs sm:text-sm font-medium mt-1">
               Demonstração gratuita sem burocracia
             </span>
+          </div>
+
+        </div>
+      </section>
+
+      {/* Vitrine LotusControl: todos os aparelhos */}
+      <section id="vitrine" className="relative z-10 py-20 sm:py-24 max-w-7xl mx-auto px-4 sm:px-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+
+          {/* Imagem */}
+          <div className="lg:col-span-7 animate-fade-up">
+            <div className="relative">
+              <div className="absolute -inset-4 sm:-inset-6 bg-gradient-to-tr from-rose-200/50 via-pink-100/40 to-amber-100/40 blur-3xl rounded-[3rem] pointer-events-none" />
+              <div className="relative rounded-[2rem] overflow-hidden border border-[#EFE4E6] bg-white shadow-2xl shadow-rose-200/50 aspect-[1212/1072]">
+                <img
+                  src="/lotuscontrol-showcase.jpg"
+                  alt="LotusControl funcionando no computador, notebook, tablet, celular e relógio: agenda online 24h com sinal no Pix"
+                  loading="lazy"
+                  decoding="async"
+                  width={1212}
+                  height={1072}
+                  className="w-full h-full object-cover object-top"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Texto */}
+          <div className="lg:col-span-5 flex flex-col items-center text-center lg:items-start lg:text-left animate-fade-up">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-50 border border-rose-200/70 text-[#9F4356] text-xs font-semibold mb-4 shadow-2xs">
+              <Smartphone className="w-3.5 h-3.5 text-[#C86D7D]" /> Funciona em qualquer aparelho
+            </div>
+            <h2 className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight text-[#1F1A1C] leading-tight mb-4">
+              Sua beleza bem agendada, <span className="brand-text-gradient">seu negócio ainda mais forte.</span>
+            </h2>
+            <p className="text-[#5E5054] text-base sm:text-lg leading-relaxed mb-7 max-w-xl">
+              Do computador da recepção ao celular da sua cliente: a agenda, os pagamentos e os lembretes ficam sincronizados em tempo real, sem instalar nada.
+            </p>
+
+            <ul className="space-y-3.5 mb-8 w-full max-w-xl text-left">
+              {[
+                { title: "Link exclusivo de agendamento 24h", desc: "Sua cliente escolhe o horário sozinha, até de madrugada." },
+                { title: "Sinal no Pix direto na sua conta", desc: "Zero taxas e fim dos horários perdidos por falta." },
+                { title: "Lembretes, financeiro e clientes", desc: "Tudo organizado em um só painel, no computador ou no celular." },
+              ].map((item) => (
+                <li key={item.title} className="flex items-start gap-3">
+                  <span className="mt-0.5 flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-br from-[#C86D7D] to-[#9F4356] text-white shrink-0 shadow-sm">
+                    <Check className="w-3.5 h-3.5" />
+                  </span>
+                  <span>
+                    <span className="block font-semibold text-[#1F1A1C]">{item.title}</span>
+                    <span className="block text-sm text-[#6E6266]">{item.desc}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+              <Button
+                size="lg"
+                onClick={() => navigate("/onboarding?planId=studio")}
+                className="justify-center bg-gradient-to-r from-[#C86D7D] to-[#B55969] hover:opacity-95 text-white border-0 font-bold shadow-md shadow-rose-300/40 hover-lift rounded-xl"
+              >
+                Testar {trialDays} dias grátis <ArrowRight className="w-4 h-4 ml-1.5" />
+              </Button>
+              <a
+                href={whatsappLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 h-12 px-5 rounded-xl border border-[#EFE4E6] bg-white text-[#1F1A1C] font-semibold text-sm hover:border-[#25D366] hover:text-[#128C7E] transition-colors shadow-2xs"
+              >
+                <WhatsAppIcon className="w-5 h-5 text-[#25D366]" /> Tirar dúvidas no WhatsApp
+              </a>
+            </div>
+            <p className="text-xs text-[#8C7A7F] mt-4">Comece em menos de 2 minutos. Sem cartão de crédito.</p>
           </div>
 
         </div>
@@ -1127,6 +1203,7 @@ export default function Marketing() {
         </div>
       </footer>
 
+      <WhatsAppFloat />
     </div>
   );
 }
