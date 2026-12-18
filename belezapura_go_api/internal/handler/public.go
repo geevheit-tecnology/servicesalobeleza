@@ -35,19 +35,38 @@ func GetSalonBySlug(c *gin.Context) {
 	if !ok {
 		return
 	}
-	for i := range s.Professionals {
-		s.Professionals[i].Phone = nil
+	publicProfessionals := make([]gin.H, 0, len(s.Professionals))
+	for _, p := range s.Professionals {
+		publicProfessionals = append(publicProfessionals, gin.H{
+			"id":        p.ID,
+			"name":      p.Name,
+			"specialty": p.Specialty,
+			"avatar":    p.Avatar,
+			"status":    p.Status,
+		})
+	}
+	publicServices := make([]gin.H, 0, len(s.Services))
+	for _, svc := range s.Services {
+		publicServices = append(publicServices, gin.H{
+			"id":       svc.ID,
+			"name":     svc.Name,
+			"cat":      svc.Category,
+			"price":    svc.Price,
+			"duration": svc.Duration,
+			"status":   svc.Status,
+		})
 	}
 	shopLookItems := []db.ShopLookItem{}
 	if s.ShopLookEnabled {
 		_ = db.DB.Where("salon_id = ? AND active = true", s.ID).Order("display_order asc, created_at desc").Find(&shopLookItems).Error
 	}
+	depositEnabled := s.PixKey != nil && strings.TrimSpace(*s.PixKey) != ""
 	c.JSON(200, gin.H{
 		"reviewsRaw": s.ReviewsRaw, "id": s.ID, "slug": s.Slug, "name": s.Name,
-		"phone": s.Phone, "pixKey": s.PixKey, "logo": s.Logo, "cover": s.Cover,
+		"phone": s.Phone, "depositEnabled": depositEnabled, "logo": s.Logo, "cover": s.Cover,
 		"gallery": s.Gallery, "mainColor": s.MainColor, "scheduleRaw": s.ScheduleRaw,
 		"timezone": s.Timezone, "blockedDates": s.BlockedDates,
-		"services": s.Services, "professionals": s.Professionals,
+		"services": publicServices, "professionals": publicProfessionals,
 		"address": s.Address, "instagram": s.Instagram, "pixName": s.PixName,
 		"depositPolicy": s.DepositPolicy, "depositType": s.DepositType, "depositValue": s.DepositValue,
 		"shopLookEnabled": s.ShopLookEnabled, "shopLookItems": shopLookItems,

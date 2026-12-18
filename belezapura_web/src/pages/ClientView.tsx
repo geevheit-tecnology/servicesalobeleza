@@ -514,14 +514,16 @@ export default function ClientView() {
     .filter((s: any) => serviceFilter === "Todos" || (s.cat || "Serviços") === serviceFilter)
     .filter((s: any) => searchQuery.trim() === "" || s.name.toLowerCase().includes(searchQuery.toLowerCase()));
 
+  const hasDepositPix = Boolean(salonData.depositEnabled ?? salonData.pixKey);
+
   const depositForPrice = (price: number) => {
-    if (!salonData.pixKey || salonData.depositPolicy === "none" || (salonData.depositPolicy === "optional" && !payDeposit)) return 0;
+    if (!hasDepositPix || salonData.depositPolicy === "none" || (salonData.depositPolicy === "optional" && !payDeposit)) return 0;
     const value = Number(salonData.depositValue ?? 20);
     return Math.round((salonData.depositType === "fixed" ? Math.min(price, value) : price * value / 100) * 100) / 100;
   };
   const amount = ((step === "pix" || step === "confirm") && reservedDeposit !== null) ? reservedDeposit : depositForPrice(Number(selectedService?.price || 0));
   const depositValue = amount.toFixed(2).replace(".", ",");
-  const depositDescription = salonData.depositPolicy === "none" || !salonData.pixKey ? "Sem sinal antecipado" : salonData.depositType === "fixed" ? `Sinal de até R$ ${Number(salonData.depositValue).toFixed(2).replace(".", ",")}` : `Sinal de ${salonData.depositValue ?? 20}%`;
+  const depositDescription = salonData.depositPolicy === "none" || !hasDepositPix ? "Sem sinal antecipado" : salonData.depositType === "fixed" ? `Sinal de até R$ ${Number(salonData.depositValue).toFixed(2).replace(".", ",")}` : `Sinal de ${salonData.depositValue ?? 20}%`;
   const address = salonData.address || {};
   const addressText = [address.street, address.number, address.district, address.city, address.state].filter(Boolean).join(", ");
 
@@ -1467,7 +1469,7 @@ export default function ClientView() {
               <div className="mt-6 p-4 rounded-2xl bg-muted/40 border border-border/80 text-xs space-y-1.5">
                 <span className="font-bold text-foreground block">Regras & Política do Salão</span>
                 <p className="text-muted-foreground leading-relaxed">
-                  • <strong>{depositDescription}:</strong> {salonData.depositPolicy === "none" || !salonData.pixKey ? "O pagamento é combinado diretamente com o salão." : "O sinal garante sua reserva e é descontado do valor total."}<br />
+                  • <strong>{depositDescription}:</strong> {salonData.depositPolicy === "none" || !hasDepositPix ? "O pagamento é combinado diretamente com o salão." : "O sinal garante sua reserva e é descontado do valor total."}<br />
                   • <strong>Cancelamento ou Reagendamento:</strong> Solicite com antecedência diretamente pelo WhatsApp oficial.
                 </p>
               </div>
@@ -2039,7 +2041,7 @@ export default function ClientView() {
                 </div>
               </div>
 
-              {salonData.depositPolicy === "optional" && salonData.pixKey && (
+              {salonData.depositPolicy === "optional" && hasDepositPix && (
                 <label className="flex items-center gap-2 text-sm">
                   <input type="checkbox" checked={payDeposit} onChange={e => setPayDeposit(e.target.checked)} />
                   Quero pagar o sinal opcional no Pix
@@ -2075,7 +2077,10 @@ export default function ClientView() {
                     className="w-full h-11 rounded-xl border border-border px-3.5 text-sm bg-background outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all text-foreground"
                   />
                   <span className="text-[11px] text-muted-foreground mt-1.5 block">
-                    O salão poderá entrar em contato por este WhatsApp para confirmar o atendimento.
+                    O salão poderá entrar em contato por este WhatsApp para confirmar o atendimento. Ao confirmar, você concorda com o uso destes dados para o agendamento conforme nossa{" "}
+                    <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline text-primary hover:opacity-80">
+                      Política de Privacidade (LGPD)
+                    </a>.
                   </span>
                 </div>
               </div>

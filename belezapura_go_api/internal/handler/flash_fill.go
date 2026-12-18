@@ -337,6 +337,11 @@ func GetPublicFlashFillOffer(c *gin.Context) {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Oferta indisponível."})
 		return
 	}
+	sub, err := db.CurrentSubscription(salon.ID)
+	if err != nil || !sub.AllowsAccess(time.Now()) {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Oferta indisponível."})
+		return
+	}
 	if offer.Status != "open" && offer.Status != "held" {
 		c.JSON(http.StatusGone, gin.H{"error": "Esta vaga relâmpago já foi preenchida ou encerrada."})
 		return
@@ -357,10 +362,29 @@ func GetPublicFlashFillOffer(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"offer":        offer,
-		"service":      svc,
-		"professional": pro,
-		"finalPrice":   finalPrice,
+		"offer": gin.H{
+			"id":              offer.ID,
+			"slotDate":        offer.SlotDate,
+			"endsAt":          offer.EndsAt,
+			"discountPercent": offer.DiscountPercent,
+			"token":           offer.Token,
+			"status":          offer.Status,
+			"expiresAt":       offer.ExpiresAt,
+		},
+		"service": gin.H{
+			"id":       svc.ID,
+			"name":     svc.Name,
+			"price":    svc.Price,
+			"duration": svc.Duration,
+			"cat":      svc.Category,
+		},
+		"professional": gin.H{
+			"id":        pro.ID,
+			"name":      pro.Name,
+			"specialty": pro.Specialty,
+			"avatar":    pro.Avatar,
+		},
+		"finalPrice": finalPrice,
 	})
 }
 
@@ -383,6 +407,10 @@ func ClaimPublicFlashFillOffer(c *gin.Context) {
 		}
 		var salon db.Salon
 		if err := tx.First(&salon, "id = ?", offer.SalonID).Error; err != nil || !salon.FlashFillEnabled {
+			return bookingError{http.StatusNotFound, "Oferta indisponível."}
+		}
+		var sub db.Subscription
+		if err := tx.Where("salon_id = ?", salon.ID).Order("created_at desc, id desc").First(&sub).Error; err != nil || !sub.AllowsAccess(time.Now()) {
 			return bookingError{http.StatusNotFound, "Oferta indisponível."}
 		}
 		now := time.Now()
@@ -465,5 +493,15 @@ func ClaimPublicFlashFillOffer(c *gin.Context) {
 		bookingFailure(c, err)
 		return
 	}
-	c.JSON(http.StatusCreated, gin.H{"appointment": createdAppt, "message": "Vaga relâmpago garantida!"})
+	c.JSON(http.StatusCreated, gin.H{
+		"appointment": gin.H{
+			"id":      createdAppt.ID,
+			"status":  createdAppt.Status,
+			"date":    createdAppt.Date,
+			"endsAt":  createdAppt.EndsAt,
+			"value":   createdAppt.Value,
+			"deposit": createdAppt.Deposit,
+		},
+		"message": "Vaga relâmpago garantida!",
+	})
 }
